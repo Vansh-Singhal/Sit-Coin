@@ -1,14 +1,20 @@
 import express from 'express';
-import isLoggedIn from '../middlewares/isLoggedIn.js';
-import { createAdmin, getAllReversals, getAllTransactions, getAllUsers, getUserReversals, loginAdmin } from '../controllers/adminController.js';
-const reversalRouter = express.Router();
+import { blockUser, decideReversal, getAdmin, getAllReversals, getAllUsers, getSummary, loginAdmin } from '../controllers/adminController.js';
+import { isAdmin } from '../middlewares/isLoggedIn.js';
+import { signInLimit } from '../middlewares/limits.js';
+import { schemas, validate, validId } from '../middlewares/validate.js';
 
+const adminRouter = express.Router();
 
-reversalRouter.post("/register", createAdmin);
-reversalRouter.post("/login", loginAdmin);
-reversalRouter.get("/reversals/get", isLoggedIn, getAllReversals);
-reversalRouter.get("/users/get", isLoggedIn, getAllUsers);
-reversalRouter.get("/transactions/get", isLoggedIn, getAllTransactions);
-reversalRouter.get("/reversals/get/:id", isLoggedIn, getUserReversals);
+adminRouter.param('id', validId);
+adminRouter.post('/login', signInLimit, validate(schemas.login), loginAdmin);
 
-export default reversalRouter;
+adminRouter.use(isAdmin);
+adminRouter.get('/me', getAdmin);
+adminRouter.get('/summary', getSummary);
+adminRouter.get('/reversals', getAllReversals);
+adminRouter.post('/reversals/:id/decide', validate(schemas.decide), decideReversal);
+adminRouter.get('/users', getAllUsers);
+adminRouter.post('/users/:id/block', validate(schemas.block), blockUser);
+
+export default adminRouter;

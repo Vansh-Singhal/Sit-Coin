@@ -1,15 +1,5 @@
-import debug from 'debug';
 import qr from 'qr-image';
-const dbgr = debug("development:qr-generator");
 
-// Generate QR Code and return as buffer
-export const generateQRCode = (accountNumber) => {
-  try {
-
-    const qr_svg = qr.imageSync(accountNumber, { type: 'png' });
-    return qr_svg;
-
-  } catch (error) {
-    dbgr(error);
-  }
-};
+// The code holds the account number and, when asked for, an amount: payfikar:501000555123?amount=250
+export const generateQRCode = (accountNumber, paise) =>
+    qr.imageSync(`payfikar:${accountNumber}${paise ? `?amount=${paise / 100}` : ''}`, { type: 'svg', ec_level: 'M' });

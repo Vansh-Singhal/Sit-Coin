@@ -1,44 +1,35 @@
-import express from 'express';
-import dotenv from 'dotenv';
-import cookieParser from "cookie-parser";
-import cors from "cors";
-import debug from 'debug';
-import connectdb from './config/mongoose-connection.js';
-
-import userRouter from "./routes/userRouter.js";
-import transactionRouter from './routes/transactionRouter.js';
-import reversalRouter from './routes/reversalRouter.js';
-import adminRouter from './routes/adminRouter.js';
 import path from 'path';
+import { fileURLToPath } from 'url';
+import cookieParser from 'cookie-parser';
+import express from 'express';
+import { errorHandler, notFound } from './middlewares/errorHandler.js';
+import adminRouter from './routes/adminRouter.js';
+import requestRouter from './routes/requestRouter.js';
+import reversalRouter from './routes/reversalRouter.js';
+import transactionRouter from './routes/transactionRouter.js';
+import userRouter from './routes/userRouter.js';
 
 const app = express();
-const dbgr = debug("development:app");
-dotenv.config();
-const __dirname = path.resolve();
+const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '../frontend/dist');
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.disable('x-powered-by');
+// Render puts one proxy in front of the app. Rate limits need the visitor's address, not the proxy's.
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
-const corsOption = {
-    origin: "https://sit-coin.onrender.com/",
-    credentials: true
-}
-app.use(cors(corsOption));
 
-app.use("/api/user", userRouter);
-app.use("/api/transaction", transactionRouter);
-app.use("/api/reversal", reversalRouter);
-app.use("/api/admin", adminRouter);
+app.use('/api/user', userRouter);
+app.use('/api/transaction', transactionRouter);
+app.use('/api/reversal', reversalRouter);
+app.use('/api/request', requestRouter);
+app.use('/api/admin', adminRouter);
+app.use('/api', notFound);
 
-if (process.env.NODE_ENV === "production") {
-    app.use(express.static(path.join(__dirname, "/frontend/dist")));
-    app.get("*", (req, res) => {
-        res.sendFile(path.resolve(__dirname, "frontend", "dist", "index.html"));
-    })
+if (process.env.NODE_ENV === 'production') {
+    app.use(express.static(dist));
+    app.get('*', (req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    dbgr(`Server started at port ${PORT}`);
-    connectdb();
-});
+app.use(errorHandler);
+
+export default app;

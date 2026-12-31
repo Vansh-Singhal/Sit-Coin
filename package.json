@@ -1,31 +1,36 @@
 {
-  "name": "backend",
+  "name": "payfikar",
   "version": "1.0.0",
-  "main": "app.js",
+  "main": "backend/server.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon backend/app.js",
-    "start": "NODE_ENV=production node backend/app.js",
-    "build": "npm install && npm install --prefix frontend && npm run build --prefix frontend"
+    "dev": "nodemon --watch backend backend/server.js",
+    "start": "NODE_ENV=production node backend/server.js",
+    "build": "npm install && npm install --prefix frontend && npm run build --prefix frontend",
+    "test": "NODE_ENV=test node --test backend/tests/*.test.js",
+    "create-admin": "node backend/scripts/createAdmin.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "Backend for the project sitcoin",
+  "description": "Backend for Payfikar",
   "dependencies": {
-    "backend": "file:",
-    "bcrypt": "^5.1.1",
+    "bcrypt": "^6.0.0",
     "cloudinary": "^2.5.1",
     "cookie-parser": "^1.4.7",
-    "cors": "^2.8.5",
     "datauri": "^4.1.0",
     "debug": "^4.4.0",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.6",
-    "multer": "^1.4.5-lts.1",
-    "nodemon": "^3.1.9",
-    "qr-image": "^3.2.0"
+    "multer": "^2.5.0",
+    "qr-image": "^3.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.15",
+    "supertest": "^7.3.2"
   }
 }

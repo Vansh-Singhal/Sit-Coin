@@ -1,14 +1,16 @@
 import express from 'express';
-import isLoggedIn from '../middlewares/isLoggedIn.js';
-import { getUserTransactions, transferMoney, verifyTransaction } from '../controllers/transactionController.js';
+import { cancelTransfer, checkTransfer, getUserTransactions, transferMoney } from '../controllers/transactionController.js';
+import { isLoggedIn } from '../middlewares/isLoggedIn.js';
+import { payLimit } from '../middlewares/limits.js';
+import { schemas, validate, validId } from '../middlewares/validate.js';
+
 const transactionRouter = express.Router();
 
-transactionRouter.get("/",isLoggedIn, (req,res) => {
-    res.send("hi");
-});
-
-transactionRouter.post("/create", isLoggedIn, transferMoney);
-transactionRouter.get("/verify/:id", isLoggedIn, verifyTransaction);
-transactionRouter.get("/get/all", isLoggedIn, getUserTransactions);
+transactionRouter.param('id', validId);
+transactionRouter.use(isLoggedIn);
+transactionRouter.get('/get/all', getUserTransactions);
+transactionRouter.post('/check', validate(schemas.check), checkTransfer);
+transactionRouter.post('/create', payLimit, validate(schemas.pay), transferMoney);
+transactionRouter.post('/:id/cancel', cancelTransfer);
 
 export default transactionRouter;

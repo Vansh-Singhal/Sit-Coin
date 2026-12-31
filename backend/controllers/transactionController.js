@@ -1,119 +1,38 @@
-import debug from 'debug';
-import mongoose from 'mongoose';
+import { reversaldb } from '../models/reversals.js';
 import { transactiondb } from '../models/transactions.js';
-import { userdb } from '../models/user.js';
-const dbgr = debug("development:transactionController");
+import { cancelHeld, checkPayment, pay } from '../services/payments.js';
+import { AppError, catchAsync } from '../utils/appError.js';
+import { showPayment } from '../utils/present.js';
 
-export const transferMoney = async (req, res) => {
-    try {
-        let { amount, mode, contact, account_number } = req.body;
-        const sender_id = req.id;
+const people = 'fullname contact photo';
 
-        if (!sender_id || !amount || amount <= 0 || !mode) {
-            return res.status(400).json({ message: "Invalid transaction details", success: false });
-        }
-        amount = (typeof amount === "string") ? parseInt(amount) : amount;
-        // Find receiver based on contact or account number
-        let receiver;
-        if (contact) {
-            receiver = await userdb.findOne({ contact });
-        } else if (account_number) {
-            receiver = await userdb.findOne({ account_number });
-        } else {
-            return res.status(400).json({ message: "Invalid transaction details", success: false });
-        }
+// The receiver only ever sees payments that reached them.
+const visibleTo = (id) => ({ $or: [{ sender: id }, { receiver: id, status: { $in: ['completed', 'reversed'] } }] });
 
-        if (!receiver) {
-            return res.status(404).json({ message: "Receiver not found", success: false });
-        }
-
-        const receiver_id = receiver._id;
-
-        const sender = await userdb.findById(sender_id);
-        if (!sender) {
-            return res.status(404).json({ message: "Sender not found", success: false });
-        }
-
-        // Check sufficient balance
-        if (sender.balance < amount) {
-            const transaction = await transactiondb.create({
-                sender: sender_id,
-                receiver: receiver_id,
-                amount,
-                mode,
-                status: "failed"
-            });
-            return res.status(400).json({ message: "Insufficient balance", transaction, success: false });
-        }
-
-        // Deduct from sender and add to receiver
-        sender.balance -= amount;
-        receiver.balance += amount;
-
-        // Save the updates
-        await sender.save();
-        await receiver.save();
-
-        // Create transaction record
-        const transaction = await transactiondb.create({
-            sender: sender_id,
-            receiver: receiver_id,
-            amount,
-            mode,
-            status: "completed"
-        });
-
-        return res.status(200).json({ message: "Transaction successful", transaction, success: true });
-    } catch (error) {
-        dbgr(error);
-    }
+const load = async (id, viewerId) => {
+    const payment = await transactiondb.findOne({ _id: id, ...visibleTo(viewerId) }).populate('sender receiver', people);
+    if (!payment) throw new AppError(404, 'We could not find that payment');
+    return showPayment(payment, viewerId, await reversaldb.findOne({ transaction: id }));
 };
 
-export const verifyTransaction = async (req, res) => {
-    try {
-        const transactionId = req.params.id;
+export const checkTransfer = catchAsync(async (req, res) => {
+    res.json({ ...(await checkPayment(req.user, req.valid)), success: true });
+});
 
-        // Now attempt to find the transaction by ID
-        const transaction = await transactiondb.findOne({ _id: transactionId });
+export const transferMoney = catchAsync(async (req, res) => {
+    const payment = await pay(req.user, req.valid);
+    res.status(201).json({ message: 'Payment sent', transaction: await load(payment._id, req.user._id), success: true });
+});
 
-        if (!transaction) {
-            return res.status(404).json({
-                message: "Transaction not found",
-                success: false
-            });
-        }
+export const cancelTransfer = catchAsync(async (req, res) => {
+    await cancelHeld(req.user, req.params.id);
+    res.json({ message: 'Payment cancelled', transaction: await load(req.params.id, req.user._id), success: true });
+});
 
-        res.status(200).json({
-            message: "Transaction status fetched successfully",
-            transaction,
-            success: true
-        });
-
-    } catch (error) {
-        dbgr(error.message);
-    }
-};
-
-export const getUserTransactions = async (req, res) => {
-    try {
-        const transactions = await transactiondb.find({
-            $or: [{ sender: req.id }, { receiver: req.id }]
-        })
-            .populate('sender', 'fullname') // Populating sender with selected fields
-            .populate('receiver', 'fullname') // Populating receiver with selected fields
-            .sort({ createdAt: -1 });
-
-        res.status(200).json({
-            message: "Transactions fetched successfully",
-            transactions,
-            success: true
-        });
-
-    } catch (error) {
-        console.error(error.message); // Used console.error for proper logging
-        res.status(500).json({
-            message: "Failed to fetch transactions",
-            success: false
-        });
-    }
-};
+export const getUserTransactions = catchAsync(async (req, res) => {
+    const me = req.user._id;
+    const payments = await transactiondb.find(visibleTo(me)).populate('sender receiver', people).sort({ createdAt: -1 }).limit(500);
+    const reversals = await reversaldb.find({ transaction: { $in: payments.map((p) => p._id) } });
+    const byPayment = new Map(reversals.map((r) => [String(r.transaction), r]));
+    res.json({ transactions: payments.map((p) => showPayment(p, me, byPayment.get(String(p._id)))), success: true });
+});
