@@ -103,7 +103,7 @@ export const addPlayMoney = catchAsync(async (req, res) => {
     const user = await userdb.findOneAndUpdate(
         { _id: req.user._id, balance: { $lt: rules.topUpBelow } },
         { $inc: { balance: rules.topUp }, $set: { changedAt: new Date() } },
-        { new: true },
+        { returnDocument: 'after' },
     );
     if (!user) throw new AppError(400, 'You can add play money when your balance is below ₹50,000');
     res.json({ message: '₹5,000 play money added', user: showMe(user), success: true });

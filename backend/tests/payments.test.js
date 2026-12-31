@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { mongoose, newUser, request, app, start, stop, total } from './helpers.js';
+import { v2 as cloudinary } from 'cloudinary';
 import { settleDue } from '../services/settle.js';
 
 before(start);
@@ -114,6 +115,18 @@ describe('accounts', () => {
         const res = await request(app).post('/api/user/login').send({ email: a.email, password: a.password }).expect(200);
         assert.match(res.headers['set-cookie'][0], /HttpOnly.*SameSite=Strict/i);
         assert.ok(!JSON.stringify(res.body).includes('password'));
+    });
+
+    it('saves a profile photo and refuses other files', async (t) => {
+        Object.assign(process.env, { CLOUD_NAME: 'test', CLOUDINARY_API_KEY: 'test', CLOUDINARY_API_SECRET: 'test' });
+        const upload = t.mock.method(cloudinary.uploader, 'upload', async () => ({ secure_url: 'https://example.com/me.png' }));
+        const a = await newUser('Vani Rao');
+        const picture = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+        const { user } = (await a.agent.post('/api/user/photo').attach('photo', picture, { filename: 'me.png', contentType: 'image/png' }).expect(200)).body;
+        assert.equal(user.photo, 'https://example.com/me.png');
+        assert.equal(upload.mock.calls[0].arguments[0], 'data:image/png;base64,iVBORw==');
+        await a.agent.post('/api/user/photo').attach('photo', picture, { filename: 'me.html', contentType: 'text/html' }).expect(400);
+        assert.equal(upload.mock.callCount(), 1);
     });
 
     it('answers when the session is missing or broken', async () => {

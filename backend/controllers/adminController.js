@@ -59,7 +59,7 @@ export const getAllUsers = catchAsync(async (req, res) => {
 });
 
 export const blockUser = catchAsync(async (req, res) => {
-    const user = await userdb.findOneAndUpdate({ _id: req.params.id, sandbox: req.admin.sandbox }, { blocked: req.valid.blocked, changedAt: new Date() }, { new: true });
+    const user = await userdb.findOneAndUpdate({ _id: req.params.id, sandbox: req.admin.sandbox }, { blocked: req.valid.blocked, changedAt: new Date() }, { returnDocument: 'after' });
     if (!user) throw new AppError(404, 'We could not find that person');
     res.json({ message: user.blocked ? `${user.fullname} can't send money now` : `${user.fullname} can send money again`, success: true });
 });
