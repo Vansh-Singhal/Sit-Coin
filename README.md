@@ -2,8 +2,6 @@
 
 **Pay befikar.** A payment app that has your back when you slip up. It catches likely mistakes before the money leaves, and gives you 7 days to take a payment back.
 
-Payfikar uses play money only. It is a portfolio project, not a real bank.
-
 ## What it does
 
 - **Slip check.** Before a payment leaves, it looks for a repeated payment, an amount far from normal, a name that looks like someone you usually pay, and large first payments. If you still send it, the payment is held for 60 seconds so you can cancel.
@@ -12,7 +10,6 @@ Payfikar uses play money only. It is a portfolio project, not a real bank.
 - **Ask and split.** Ask one person for money, or split a bill between several.
 - **Pay by** contact, QR code or account number. People are ranked by who you are likely to pay next.
 - **Team area.** Reviewers see both sides, the score and why, then refund or refuse.
-- **One-click demo.** Each visitor gets a private set of seven sample people, and can view the same payment as the sender, the receiver or the team. It is deleted after 24 hours.
 
 ## How an undo is decided
 
@@ -88,7 +85,7 @@ MongoDB, Express, React and Node, with Tailwind, Radix, Redux Toolkit and Motion
 ```
 backend/
   routes, middlewares, controllers   checks the request and shapes the reply
-  services/                          the rules: ledger, insight, payments, undo, demo
+  services/                          the rules: ledger, insight, payments, undo
   models/                            MongoDB schemas
 frontend/src/
   pages/, components/                screens and shared parts

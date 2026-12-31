@@ -23,7 +23,7 @@ export const historyOf = async (senderId, exceptId = null) => {
 
 const findReceiver = async (sender, receiverId) => {
     if (sender._id.equals(receiverId)) throw new AppError(400, "You can't send money to yourself");
-    const receiver = await userdb.findOne({ _id: receiverId, sandbox: sender.sandbox });
+    const receiver = await userdb.findById(receiverId);
     if (!receiver) throw new AppError(404, 'We could not find that person');
     return receiver;
 };
@@ -54,7 +54,7 @@ export const pay = async (sender, { receiver: receiverId, amount, note, mode, cl
         if (asked.amount !== amount) throw new AppError(400, `They asked for ${rupees(asked.amount)}`);
     }
 
-    const record = { sender: sender._id, receiver: receiver._id, amount, note, mode, clientKey, request: requestId, sandbox: sender.sandbox, expireAt: sender.expireAt };
+    const record = { sender: sender._id, receiver: receiver._id, amount, note, mode, clientKey, request: requestId };
     if (sender.balance < amount) {
         await transactiondb.create({ ...record, status: 'failed', request: undefined });
         await touch(undefined, sender._id);

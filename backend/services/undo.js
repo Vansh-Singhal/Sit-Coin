@@ -97,7 +97,6 @@ export const requestUndo = async (sender, { transaction, reason, note }) => {
             const reversal = new reversaldb({
                 transaction: payment._id, sender: sender._id, receiver: receiver._id, amount, reason, note, score, parts, status, held,
                 respondBy: status === 'asked' ? new Date(Date.now() + rules.answerWithin) : undefined,
-                sandbox: sender.sandbox, expireAt: sender.expireAt,
             });
             await reversal.save({ session });
             reversal.sender = sender;
@@ -146,9 +145,9 @@ export const withdrawUndo = (sender, id) =>
 
 export const decideUndo = (admin, id, { decision, note }) =>
     inTransaction(async (session) => {
-        const reversal = await loadOpen(session, { _id: id, sandbox: admin.sandbox });
+        const reversal = await loadOpen(session, { _id: id });
         if (reversal.status !== 'review') throw new AppError(409, `Still waiting for ${firstName(reversal.receiver)} to reply`);
-        const extra = { teamNote: note, processedBy: admin.sandbox ? undefined : admin.id };
+        const extra = { teamNote: note, processedBy: admin.id };
         if (decision === 'refund') {
             await refund(session, reversal, 'team', extra);
         } else {

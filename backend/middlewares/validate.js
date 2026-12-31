@@ -41,7 +41,6 @@ export const schemas = {
     profile: z.object({ fullname }),
     find: z.object({ q: z.string().transform((v) => v.replace(/\D/g, '')) }),
     qr: z.object({ amount: z.coerce.number().int().positive().max(rules.maxPayment).optional().catch(undefined) }),
-    switchUser: z.object({ id: id.nullable() }),
     check: z.object({ receiver: id, amount }),
     pay: z.object({
         receiver: id,

@@ -123,7 +123,7 @@ export default function Home() {
         <h2>Recent payments</h2>
         <Link className="link" to="/history">See all <ChevronRight size={16} /></Link>
       </div>
-      <PaymentList payments={transactions.slice(0, wide ? 6 : 5)} selected={selected} empty="Your payments will show here. Send some play money to try it." />
+      <PaymentList payments={transactions.slice(0, wide ? 6 : 5)} selected={selected} empty="Your payments will show here." />
     </>
   );
 

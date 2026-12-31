@@ -5,11 +5,10 @@ import { refreshPayments, clearPayments } from "./paymentSlice";
 const authSlice = createSlice({
   name: "auth",
   // status: loading, out, user or team
-  initialState: { status: "loading", user: null, demo: false },
+  initialState: { status: "loading", user: null },
   reducers: {
     setSession: (state, action) => {
       state.status = action.payload.role === "admin" ? "team" : (action.payload.role ?? "out");
-      state.demo = Boolean(action.payload.demo);
       if (state.status !== "user") state.user = null;
     },
     setUser: (state, action) => {
@@ -21,7 +20,7 @@ const authSlice = createSlice({
 export const { setSession, setUser } = authSlice.actions;
 export default authSlice.reducer;
 
-// Reads who is signed in and loads their data. Used on start and after signing in, out or switching.
+// Reads who is signed in and loads their data. Used on start and after signing in.
 export const loadSession = () => async (dispatch) => {
   dispatch(clearPayments());
   const { data } = await api.get("/user/session");

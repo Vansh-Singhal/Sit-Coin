@@ -25,14 +25,11 @@ const reversalSchema = mongoose.Schema({
     teamNote: String,
     processedBy: { type: ObjectId, ref: 'Admin' },
     decidedAt: Date,
-    sandbox: { type: ObjectId, default: null },
-    expireAt: Date,
 }, { timestamps: true });
 
 reversalSchema.index({ sender: 1, createdAt: -1 });
 reversalSchema.index({ receiver: 1, createdAt: -1 });
 reversalSchema.index({ status: 1, respondBy: 1 });
-reversalSchema.index({ sandbox: 1, status: 1, createdAt: -1 });
-reversalSchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 });
+reversalSchema.index({ createdAt: -1 });
 
 export const reversaldb = mongoose.model('Reversals', reversalSchema);
