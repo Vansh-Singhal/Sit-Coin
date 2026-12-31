@@ -11,7 +11,7 @@ export const take = async (session, userId, amount, message = "You don't have en
     const user = await userdb.findOneAndUpdate(
         { _id: userId, balance: { $gte: amount } },
         { $inc: { balance: -amount }, $set: { changedAt: new Date() } },
-        { session, new: true },
+        { session, returnDocument: 'after' },
     );
     if (!user) throw new AppError(400, message);
     return user;

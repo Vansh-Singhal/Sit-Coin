@@ -40,7 +40,7 @@ export const getRequests = catchAsync(async (req, res) => {
 const close = (role, status, message, note) =>
     catchAsync(async (req, res) => {
         await inTransaction(async (session) => {
-            const request = await moneyrequestdb.findOneAndUpdate({ _id: req.params.id, [role]: req.user._id, status: 'open' }, { status }, { session, new: true }).populate('from to');
+            const request = await moneyrequestdb.findOneAndUpdate({ _id: req.params.id, [role]: req.user._id, status: 'open' }, { status }, { session, returnDocument: 'after' }).populate('from to');
             if (!request) throw new AppError(409, 'This request is no longer open');
             await notify(session, role === 'to' ? request.from : request.to, note(request), '/home');
             await touch(session, req.user._id);

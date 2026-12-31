@@ -97,7 +97,7 @@ export const cancelHeld = (sender, id) =>
         const payment = await transactiondb.findOneAndUpdate(
             { _id: id, sender: sender._id, status: 'held', releaseAt: { $gt: new Date() } },
             { status: 'cancelled' },
-            { session, new: true },
+            { session, returnDocument: 'after' },
         );
         if (!payment) throw new AppError(409, 'This payment has already left');
         await give(session, sender._id, payment.amount);
@@ -109,7 +109,7 @@ export const releaseHeld = (id) =>
         const payment = await transactiondb.findOneAndUpdate(
             { _id: id, status: 'held', releaseAt: { $lte: new Date() } },
             { status: 'completed', completedAt: new Date() },
-            { session, new: true },
+            { session, returnDocument: 'after' },
         ).populate('sender receiver');
         if (!payment) return;
         await deliver(session, payment, payment.sender, payment.receiver);
