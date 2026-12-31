@@ -1,33 +1,46 @@
-import jwt from "jsonwebtoken";
-import debug from "debug";
+import jwt from 'jsonwebtoken';
+import { userdb } from '../models/user.js';
+import { admindb } from '../models/admin.js';
+import { AppError, catchAsync } from '../utils/appError.js';
 
-const dbgr = debug("development:middlewares");
-
-const isLoggedIn = async (req,res,next) => {
-    try{
-        const token = req.cookies.token;
-        
-        if (!token){
-            return res.status(401).json({
-                message: "User not authenticated",
-                success: false
-            });
-        }
-
-        let decoded = jwt.verify(token, process.env.JWT_KEY);
-
-        if (!decoded){
-            return res.status(401).json({
-                message: "Invalid Token",
-                success: false
-            });
-        }
-        req.id = decoded.id;
-        next();
+const readSession = (req) => {
+    if (!req.cookies.token) throw new AppError(401, 'Please sign in');
+    try {
+        return jwt.verify(req.cookies.token, process.env.JWT_KEY);
+    } catch {
+        throw new AppError(401, 'Your session has ended. Please sign in again');
     }
-    catch(err){
-        dbgr(err.message);
-    }
-}
+};
 
-export default isLoggedIn;
+export const peekSession = (req) => {
+    try {
+        return readSession(req);
+    } catch {
+        return null;
+    }
+};
+
+export const isLoggedIn = catchAsync(async (req, res, next) => {
+    const session = readSession(req);
+    const user = session.role === 'user' && (await userdb.findById(session.id));
+    if (!user) throw new AppError(401, 'Please sign in');
+    req.user = user;
+    next();
+});
+
+export const isAdmin = catchAsync(async (req, res, next) => {
+    const session = readSession(req);
+    if (session.role !== 'admin') throw new AppError(403, 'Only the team can do this');
+    // Demo reviewers have no admin account. They can only ever see their own sandbox.
+    if (!session.sandbox && !(await admindb.exists({ _id: session.id }))) throw new AppError(401, 'Please sign in');
+    req.admin = { id: session.id, sandbox: session.sandbox ?? null };
+    next();
+});
+
+// Lets a demo visitor look at the same payment as the other person or the team.
+export const inSandbox = catchAsync(async (req, res, next) => {
+    const session = readSession(req);
+    if (!session.sandbox) throw new AppError(403, 'Only the demo can do this');
+    req.sandbox = session.sandbox;
+    next();
+});

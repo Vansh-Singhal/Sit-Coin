@@ -1,21 +1,16 @@
 import { v2 as cloudinary } from 'cloudinary';
-import dotenv from 'dotenv';
-import debug from 'debug';
-const dbgr = debug("development:cloudinary");
-dotenv.config();
+import { AppError } from './appError.js';
 
-cloudinary.config({
-    cloud_name: process.env.CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-});
-
-export const uploadFile = async (fileUri) => {
-    try{
-        let cloudRes = await cloudinary.uploader.upload(fileUri.content);
-        return cloudRes;
+export const uploadPhoto = async (fileUri, userId) => {
+    const { CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
+    if (!CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+        throw new AppError(503, 'Photos are not set up on this server');
     }
-    catch(err){
-        dbgr(err.message);
-    }
-}
+    cloudinary.config({ cloud_name: CLOUD_NAME, api_key: CLOUDINARY_API_KEY, api_secret: CLOUDINARY_API_SECRET });
+    const result = await cloudinary.uploader.upload(fileUri, {
+        folder: 'payfikar',
+        public_id: String(userId),
+        transformation: { width: 256, height: 256, crop: 'fill', gravity: 'face' },
+    });
+    return result.secure_url;
+};

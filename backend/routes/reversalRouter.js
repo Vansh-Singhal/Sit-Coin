@@ -1,12 +1,15 @@
 import express from 'express';
-import isLoggedIn from '../middlewares/isLoggedIn.js';
-import { approveReversal, declineReversal, getUserReversals, requestReversal } from '../controllers/reversalController.js';
+import { previewReversal, replyToReversal, requestReversal, withdrawReversal } from '../controllers/reversalController.js';
+import { isLoggedIn } from '../middlewares/isLoggedIn.js';
+import { schemas, validate, validId } from '../middlewares/validate.js';
+
 const reversalRouter = express.Router();
 
-
-reversalRouter.post("/create", isLoggedIn, requestReversal);
-reversalRouter.get("/get/all", isLoggedIn, getUserReversals);
-reversalRouter.get("/accept/:id", isLoggedIn, approveReversal);
-reversalRouter.get("/decline/:id", isLoggedIn, declineReversal);
+reversalRouter.param('id', validId);
+reversalRouter.use(isLoggedIn);
+reversalRouter.post('/create', validate(schemas.undo), requestReversal);
+reversalRouter.get('/preview/:id', previewReversal);
+reversalRouter.post('/:id/reply', validate(schemas.reply), replyToReversal);
+reversalRouter.post('/:id/withdraw', withdrawReversal);
 
 export default reversalRouter;
