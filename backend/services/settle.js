@@ -9,8 +9,10 @@ let running = null;
 
 const run = async () => {
     const due = { $lte: new Date() };
-    const held = await transactiondb.find({ status: 'held', releaseAt: due }).select('_id').limit(100).lean();
-    const unanswered = await reversaldb.find({ status: 'asked', respondBy: due }).select('_id').limit(100).lean();
+    const [held, unanswered] = await Promise.all([
+        transactiondb.find({ status: 'held', releaseAt: due }).select('_id').limit(100).lean(),
+        reversaldb.find({ status: 'asked', respondBy: due }).select('_id').limit(100).lean(),
+    ]);
     for (const [settleOne, items] of [[releaseHeld, held], [settleUnanswered, unanswered]]) {
         for (const { _id } of items) {
             // One stuck item must not stop the others. It is tried again on the next run.

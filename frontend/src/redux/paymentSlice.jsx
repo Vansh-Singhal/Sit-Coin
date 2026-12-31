@@ -24,4 +24,5 @@ export default paymentSlice.reducer;
 export const refreshPayments = () => async (dispatch) => {
   const [transactions, requests, people] = await Promise.all([api.get("/transaction/get/all"), api.get("/request/get/all"), api.get("/user/people")]);
   dispatch(setPayments({ transactions: transactions.data.transactions, requests: requests.data.requests, people: people.data.people }));
+  return transactions.data.changedAt;
 };

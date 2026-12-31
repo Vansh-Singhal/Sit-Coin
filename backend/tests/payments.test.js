@@ -50,6 +50,17 @@ describe('payments', () => {
         assert.equal((await b.payments()).length, 0);
     });
 
+    it('tells the app how fresh its payment list is', async () => {
+        const [a, b] = [await newUser('Tara Bhatt', 1000), await newUser('Uday Kale', 0)];
+        const list = async (who) => (await who.agent.get('/api/transaction/get/all').expect(200)).body;
+        const before = await list(b);
+        assert.equal(before.changedAt, (await b.agent.get('/api/user/me')).body.user.changedAt);
+        await a.pay(b, 100).expect(201);
+        const later = await list(b);
+        assert.equal(later.transactions.length, 1);
+        assert.ok(new Date(later.changedAt) > new Date(before.changedAt));
+    });
+
     it('stops at the daily limit', async () => {
         const [a, b] = [await newUser('Indu Nair', 500000), await newUser('Jai Rathod', 0)];
         const old = { sender: a.id, receiver: b.id, mode: 'contact', status: 'completed', completedAt: new Date() };
