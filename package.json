@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "nodemon --watch backend backend/server.js",
     "start": "NODE_ENV=production node backend/server.js",
-    "build": "npm install && npm install --prefix frontend && npm run build --prefix frontend",
+    "build": "npm ci --prefix frontend --include=dev && npm run build --prefix frontend",
     "test": "NODE_ENV=test node --test backend/tests/*.test.js",
+    "check-setup": "node backend/scripts/checkSetup.js",
     "create-admin": "node backend/scripts/createAdmin.js"
   },
   "keywords": [],
@@ -31,5 +32,8 @@
   "devDependencies": {
     "nodemon": "^3.1.15",
     "supertest": "^7.3.2"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

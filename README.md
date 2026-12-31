@@ -47,13 +47,31 @@ npm run dev                 # the server, on port 3000
 npm run dev --prefix frontend
 ```
 
-For production, run `npm run build` and then `npm start`. One server handles both the API and the pages.
+For production, run `npm install`, `npm run build` and then `npm start`. One server handles both the API and the pages.
+
+Check your settings against the real services at any time:
+
+```bash
+npm run check-setup
+```
 
 Create a team account from the command line. There is no public sign-up for reviewers:
 
 ```bash
 npm run create-admin -- "Full Name" name@example.com "a password of 12 or more characters"
 ```
+
+## Deploy on Railway
+
+The `production` branch is the one to deploy.
+
+1. **Atlas:** create a free cluster and a database user, and allow `0.0.0.0/0` under Network Access. Railway's address changes unless you are on a plan with static addresses, so the password is what protects the database. Make it long.
+2. **Railway:** create a project from this repository, then set the branch to `production` in the service settings.
+3. **Variables:** `MONGODB_URI`, `JWT_KEY`, `CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. Leave out `PORT`, as Railway sets it.
+4. **Settings:** build with `npm run build`, start with `npm start`, and use `/` as the healthcheck path. The Node version comes from `package.json`.
+5. **Domain:** generate one under Networking.
+
+If a setting is wrong, the server stops and the deploy log says what to fix.
 
 ## Tests
 

@@ -13,7 +13,7 @@ const app = express();
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '../frontend/dist');
 
 app.disable('x-powered-by');
-// Render puts one proxy in front of the app. Rate limits need the visitor's address, not the proxy's.
+// The host puts a proxy in front of the app. Rate limits need the visitor's address, not the proxy's.
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());

@@ -1,13 +1,13 @@
 import 'dotenv/config';
 import app from './app.js';
 import connectdb from './config/mongoose-connection.js';
+import { explainDatabaseError, settingProblems } from './config/settings.js';
 import { startSettling } from './services/settle.js';
 
-for (const name of ['MONGODB_URI', 'JWT_KEY']) {
-    if (!process.env[name]) {
-        console.error(`${name} is missing. Copy .env.example to .env and fill it in.`);
-        process.exit(1);
-    }
+const problems = settingProblems();
+if (problems.length) {
+    problems.forEach((problem) => console.error(problem));
+    process.exit(1);
 }
 
 const PORT = process.env.PORT || 3000;
@@ -17,6 +17,6 @@ try {
     startSettling();
     app.listen(PORT, () => console.log(`Payfikar is running on port ${PORT}`));
 } catch (error) {
-    console.error('Could not start:', error.message);
+    console.error('Could not start.', explainDatabaseError(error));
     process.exit(1);
 }
