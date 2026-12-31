@@ -15,7 +15,6 @@ export const showMe = (user) => ({
     balance: user.balance,
     blocked: user.blocked,
     changedAt: user.changedAt,
-    demo: Boolean(user.sandbox),
 });
 
 export const showReversal = (reversal, viewerId = null) => ({

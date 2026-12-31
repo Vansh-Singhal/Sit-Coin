@@ -24,6 +24,6 @@ export const touch = (session, ...userIds) =>
     userdb.updateMany({ _id: { $in: userIds } }, { $set: { changedAt: new Date() } }, { session });
 
 export const notify = async (session, user, text, link = '') => {
-    await notificationdb.create([{ user: user._id, text, link, expireAt: user.expireAt }], { session });
+    await notificationdb.create([{ user: user._id, text, link }], { session });
     await touch(session, user._id);
 };

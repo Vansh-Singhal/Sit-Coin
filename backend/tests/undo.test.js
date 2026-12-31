@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import bcrypt from 'bcrypt';
 import { after, before, describe, it } from 'node:test';
-import { actor, app, mongoose, newUser, request, start, stop, total } from './helpers.js';
+import { app, mongoose, newUser, request, start, stop, total } from './helpers.js';
 import { settleDue } from '../services/settle.js';
 import { decideUndo } from '../services/undo.js';
 
@@ -10,7 +11,7 @@ after(stop);
 const HOUR = 36e5;
 const Reversals = () => mongoose.model('Reversals');
 const age = (id, ms) => mongoose.model('Transactions').updateOne({ _id: id }, { completedAt: new Date(Date.now() - ms) });
-const team = { id: new mongoose.Types.ObjectId(), sandbox: null };
+const team = { id: new mongoose.Types.ObjectId() };
 
 // Two people and one delivered payment between them.
 const paid = async (rupees, { pays = 50000, has = 0 } = {}) => {
@@ -118,62 +119,47 @@ describe('team area', () => {
     });
 });
 
-describe('demo', () => {
-    const open = async () => {
+describe('team decisions', () => {
+    const signIn = async () => {
+        const email = `team${Math.random()}@example.com`;
+        await mongoose.model('Admin').create({ fullname: 'Team Member', email, password: await bcrypt.hash('long-enough-1', 4) });
         const agent = request.agent(app);
-        await agent.post('/api/user/demo').expect(201);
-        const { people } = (await agent.get('/api/user/demo/people')).body;
-        return { me: actor(agent, people[0]), people, as: (id) => agent.post('/api/user/demo/switch').send({ id }) };
+        await agent.post('/api/admin/login').send({ email, password: 'long-enough-1' }).expect(200);
+        return agent;
     };
 
-    it('shows the same request from both sides and to the team', async () => {
-        const { me, people, as } = await open();
-        const payment = (await me.payments()).find((p) => p.other.fullname === 'Rohan Das');
-        const { reversal } = (await me.undo(payment.id).expect(201)).body;
-        assert.equal(reversal.status, 'asked');
-        await as(people.find((p) => p.fullname === 'Rohan Das').id).expect(200);
-        await me.reply(reversal.id, 'keep').expect(200);
-        await as(null).expect(200);
-        const { reversals } = (await me.agent.get('/api/admin/reversals').expect(200)).body;
-        assert.equal(reversals.length, 4);
-        const { summary } = (await me.agent.get('/api/admin/summary').expect(200)).body;
-        assert.equal(Object.values(summary.outcomes).reduce((a, b) => a + b, 0), 4);
+    it('shows the team both sides and carries out the decision', async () => {
+        const { a, b, id } = await paid(20000);
+        const { reversal } = (await a.undo(id).expect(201)).body;
+        await b.reply(reversal.id, 'keep').expect(200);
+        const agent = await signIn();
+        const { reversals } = (await agent.get('/api/admin/reversals').expect(200)).body;
+        const seen = reversals.find((r) => r.id === reversal.id);
+        assert.deepEqual([seen.status, seen.sender.fullname, seen.reply.answer], ['review', 'Asha Pillai', 'keep']);
+        await agent.post(`/api/admin/reversals/${reversal.id}/decide`).send({ decision: 'refund', note: 'ok' }).expect(200);
+        assert.equal((await a.payments()).find((p) => p.id === id).status, 'reversed');
+        const { summary } = (await agent.get('/api/admin/summary').expect(200)).body;
         assert.ok(summary.payments > 0);
-        await me.agent.post(`/api/admin/reversals/${reversal.id}/decide`).send({ decision: 'refund', note: 'ok' }).expect(200);
-        await as(people[0].id).expect(200);
-        assert.equal((await me.payments()).find((p) => p.id === payment.id).status, 'reversed');
     });
 
-    it('scores the mix-up between the two Priyas high enough to refund', async () => {
-        const { me } = await open();
-        const [slip] = await me.payments();
-        const { outcomes } = (await me.agent.get(`/api/reversal/preview/${slip.id}`)).body;
-        assert.deepEqual([slip.other.fullname, outcomes.wrong_person.route], ['Priya Shah', 'refunded']);
+    it('scores a mix-up between two similar names high enough to refund', async () => {
+        const [a, usual, other] = [await newUser('Aarav Nair', 50000), await newUser('Priya Sharma', 0), await newUser('Priya Shah', 0)];
+        for (const amount of [1900, 1750, 2000]) await a.pay(usual, amount, { confirmed: true }).expect(201);
+        const { body } = await a.pay(other, 1800, { confirmed: true }).expect(201);
+        await mongoose.model('Transactions').updateOne({ _id: body.transaction.id }, { releaseAt: new Date(0) });
+        await settleDue();
+        const { outcomes } = (await a.agent.get(`/api/reversal/preview/${body.transaction.id}`).expect(200)).body;
+        assert.equal(outcomes.wrong_person.route, 'refunded');
     });
 
-    it('cannot see or touch anyone outside its sandbox', async () => {
-        const real = await newUser('Real Person', 1000);
-        const [one, two] = [await open(), await open()];
-        await one.me.pay(real, 10).expect(404);
-        await one.me.pay(two.me, 10).expect(404);
-        await real.pay(one.me, 10).expect(404);
-        assert.equal((await one.me.agent.get(`/api/user/find?q=${real.contact}`)).body.person, null);
-        await one.as(real.id).expect(404);
-        await real.agent.post('/api/user/demo/switch').send({ id: null }).expect(403);
-        await one.as(null).expect(200);
-        const { users } = (await one.me.agent.get('/api/admin/users')).body;
-        assert.equal(users.length, 7);
-        await one.me.agent.post(`/api/admin/users/${real.id}/block`).send({ blocked: true }).expect(404);
-        await two.as(null);
-        const [other] = (await two.me.agent.get('/api/admin/reversals')).body.reversals;
-        await one.me.agent.post(`/api/admin/reversals/${other.id}/decide`).send({ decision: 'refund' }).expect(404);
-    });
-
-    it('blocked people cannot send', async () => {
-        const { me, people, as } = await open();
-        await as(null);
-        await me.agent.post(`/api/admin/users/${people[0].id}/block`).send({ blocked: true }).expect(200);
-        await as(people[0].id);
-        await me.pay(people[1], 10).expect(403);
+    it('blocked people cannot send until the team unblocks them', async () => {
+        const [a, b] = [await newUser('Nikhil Bose', 1000), await newUser('Omkar Patil', 0)];
+        const agent = await signIn();
+        await agent.post(`/api/admin/users/${a.id}/block`).send({ blocked: true }).expect(200);
+        await a.pay(b, 10).expect(403);
+        await agent.post(`/api/admin/users/${a.id}/block`).send({ blocked: false }).expect(200);
+        await a.pay(b, 10).expect(201);
+        const { users } = (await agent.get('/api/admin/users').expect(200)).body;
+        assert.ok(users.some((u) => u.id === a.id));
     });
 });

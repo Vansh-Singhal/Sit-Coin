@@ -11,7 +11,6 @@ import { useAction } from "@/hooks/useAction";
 import { useWide } from "@/hooks/useWide";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/redux/authSlice";
-import DemoBar from "./DemoBar";
 import Notices from "./Notices";
 
 const userTabs = [["/home", House, "Home"], ["/history", ArrowLeftRight, "History"], ["/undo", Undo2, "Undo"], ["/you", UserRound, "You"]];
@@ -95,7 +94,7 @@ function TabBar({ tabs, team }) {
 export default function Layout() {
   const wide = useWide();
   const { pathname } = useLocation();
-  const { status, demo } = useSelector((state) => state.auth);
+  const status = useSelector((state) => state.auth.status);
   const team = pathname.startsWith("/team") && status === "team";
   const inApp = team || (status === "user" && !["/", "/login", "/signup", "/team/login"].includes(pathname));
   const focused = /^\/(send|ask|payments|team\/requests)/.test(pathname);
@@ -108,7 +107,6 @@ export default function Layout() {
 
   return (
     <div className={cn("relative min-h-dvh overflow-x-clip", wide ? "pc" : "phone")}>
-      {inApp && demo && <DemoBar />}
       <div className="relative">
         <Backdrop />
         {inApp && wide && <TopBar tabs={tabs} team={team} />}

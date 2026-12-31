@@ -1,16 +1,13 @@
 import { useState } from "react";
 import { MessageCircleQuestion, ScanSearch, Undo2 } from "lucide-react";
-import { useDispatch, useSelector } from "react-redux";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { Link, Navigate } from "react-router-dom";
 import { Avatar, KeyValue, Loading, Meters, Ring } from "@/components/glass/Bits";
 import { Logo } from "@/components/glass/Coin";
 import { Glass } from "@/components/glass/Glass";
 import { Button } from "@/components/ui/button";
-import { useAction } from "@/hooks/useAction";
 import { useWide } from "@/hooks/useWide";
 import { cn } from "@/lib/utils";
-import { loadSession } from "@/redux/authSlice";
-import api from "@/utils/api";
 import { INSTANT_AT, RECEIVER_AT } from "@/utils/constant";
 import { rupees } from "@/utils/format";
 
@@ -59,27 +56,17 @@ function TryScore() {
 
 export default function Welcome() {
   const wide = useWide();
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
   const status = useSelector((state) => state.auth.status);
-  const [run, busy] = useAction();
   if (status === "loading") return <Loading />;
   if (status === "user") return <Navigate to="/home" replace />;
-
-  const demo = () =>
-    run(async () => {
-      await api.post("/user/demo");
-      await dispatch(loadSession());
-      navigate("/home");
-    });
 
   const words = (
     <>
       <h1 tabIndex={-1} className={wide ? "!text-[104px] !tracking-[-.05em]" : "!text-[44px]"}>Pay befikar.</h1>
       <p className={cn("text-balance text-mut", wide ? "my-7 max-w-[30ch] text-[21px]" : "mb-6 mt-2.5 text-[17px]")}>Sent it to the wrong person, or sent too much? Payfikar has your back.</p>
       <div className={wide ? "flex gap-3" : "grid gap-2.5"}>
-        <Button disabled={busy} onClick={demo}>{busy ? "Setting up…" : "Try the demo"}</Button>
-        <Button variant="glass" asChild><Link to="/signup">Create account</Link></Button>
+        <Button asChild><Link to="/signup">Create account</Link></Button>
+        <Button variant="glass" asChild><Link to="/login">Sign in</Link></Button>
       </div>
     </>
   );
@@ -118,7 +105,7 @@ export default function Welcome() {
         <h2 className={heading}>See how an undo is decided</h2>
         <TryScore />
       </section>
-      <footer className="mt-14 flex flex-wrap items-center justify-between gap-x-6 text-sm text-mut"><p>Payfikar is a portfolio project. It uses play money only.</p><Link to="/team/login" className="link">Team sign in</Link></footer>
+      <footer className="mt-14 flex flex-wrap items-center justify-between gap-x-6 text-sm text-mut"><p>Payfikar. Pay befikar.</p><Link to="/team/login" className="link">Team sign in</Link></footer>
     </div>
   );
 }

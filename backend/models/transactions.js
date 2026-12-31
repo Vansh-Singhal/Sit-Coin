@@ -17,15 +17,11 @@ const transactionSchema = mongoose.Schema({
     request: { type: ObjectId, ref: 'MoneyRequest' },
     // Sent by the app with every payment, so a double tap or a retry can't pay twice.
     clientKey: { type: String, required: true },
-    sandbox: { type: ObjectId, default: null },
-    expireAt: Date,
 }, { timestamps: true });
 
 transactionSchema.index({ sender: 1, clientKey: 1 }, { unique: true });
 transactionSchema.index({ sender: 1, createdAt: -1 });
 transactionSchema.index({ receiver: 1, createdAt: -1 });
 transactionSchema.index({ status: 1, releaseAt: 1 });
-transactionSchema.index({ sandbox: 1, createdAt: -1 });
-transactionSchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 });
 
 export const transactiondb = mongoose.model('Transactions', transactionSchema);

@@ -4,7 +4,6 @@ import { notificationdb } from '../models/notifications.js';
 import { reversaldb } from '../models/reversals.js';
 import { transactiondb } from '../models/transactions.js';
 import { userdb } from '../models/user.js';
-import { createSandbox } from '../services/demo.js';
 import { usualAmount } from '../services/insight.js';
 import { historyOf } from '../services/payments.js';
 import { settleDue } from '../services/settle.js';
@@ -21,7 +20,7 @@ const newAccountNumber = () => `5010${String(crypto.randomInt(1e8)).padStart(8, 
 
 export const userRegister = catchAsync(async (req, res) => {
     const { fullname, email, contact, password } = req.valid;
-    const taken = await userdb.findOne({ sandbox: null, $or: [{ email }, { contact }] });
+    const taken = await userdb.findOne({ $or: [{ email }, { contact }] });
     if (taken) {
         const field = taken.email === email ? 'email' : 'contact';
         throw new AppError(409, `This ${field === 'email' ? 'email' : 'mobile number'} already has an account`, { field });
@@ -37,31 +36,12 @@ export const userRegister = catchAsync(async (req, res) => {
 });
 
 export const userLogin = catchAsync(async (req, res) => {
-    const user = await userdb.findOne({ email: req.valid.email, sandbox: null }).select('+password');
+    const user = await userdb.findOne({ email: req.valid.email }).select('+password');
     if (!user || !(await bcrypt.compare(req.valid.password, user.password))) {
         throw new AppError(400, 'The email or password is wrong');
     }
     setSession(res, { id: user._id, role: 'user' });
     res.json({ message: 'Signed in', user: showMe(user), success: true });
-});
-
-export const startDemo = catchAsync(async (req, res) => {
-    const { sandbox, user } = await createSandbox();
-    setSession(res, { id: user._id, role: 'user', sandbox });
-    res.status(201).json({ message: 'Demo ready', success: true });
-});
-
-// An id switches to that person. No id switches to the team.
-export const switchDemoUser = catchAsync(async (req, res) => {
-    const { id } = req.valid;
-    if (id && !(await userdb.exists({ _id: id, sandbox: req.sandbox }))) throw new AppError(404, 'We could not find that person');
-    setSession(res, { id: id ?? req.sandbox, role: id ? 'user' : 'admin', sandbox: req.sandbox });
-    res.json({ message: 'Switched', success: true });
-});
-
-export const getDemoPeople = catchAsync(async (req, res) => {
-    const people = await userdb.find({ sandbox: req.sandbox }).sort({ _id: 1 });
-    res.json({ people: people.map(showPerson), success: true });
 });
 
 export const logoutUser = (req, res) => {
@@ -72,7 +52,7 @@ export const logoutUser = (req, res) => {
 // Tells the app who is signed in without treating "nobody" as an error.
 export const getSession = (req, res) => {
     const session = peekSession(req);
-    res.json({ role: session?.role ?? null, demo: Boolean(session?.sandbox), success: true });
+    res.json({ role: session?.role ?? null, success: true });
 };
 
 export const getMe = catchAsync(async (req, res) => {
@@ -99,14 +79,14 @@ export const updatePhoto = catchAsync(async (req, res) => {
     res.json({ message: 'Photo saved', user: showMe(req.user), success: true });
 });
 
-export const addPlayMoney = catchAsync(async (req, res) => {
+export const addMoney = catchAsync(async (req, res) => {
     const user = await userdb.findOneAndUpdate(
         { _id: req.user._id, balance: { $lt: rules.topUpBelow } },
         { $inc: { balance: rules.topUp }, $set: { changedAt: new Date() } },
         { returnDocument: 'after' },
     );
-    if (!user) throw new AppError(400, 'You can add play money when your balance is below ₹50,000');
-    res.json({ message: '₹5,000 play money added', user: showMe(user), success: true });
+    if (!user) throw new AppError(400, 'You can add money when your balance is below ₹50,000');
+    res.json({ message: '₹5,000 added to your balance', user: showMe(user), success: true });
 });
 
 export const getQR = (req, res) => {
@@ -118,7 +98,7 @@ export const getQR = (req, res) => {
 export const findPerson = catchAsync(async (req, res) => {
     const { q } = req.valid;
     const key = { 10: 'contact', 12: 'account_number' }[q.length];
-    const person = key && (await userdb.findOne({ [key]: q, sandbox: req.user.sandbox, _id: { $ne: req.user._id } }));
+    const person = key && (await userdb.findOne({ [key]: q, _id: { $ne: req.user._id } }));
     res.json({ person: person ? showPerson(person) : null, success: true });
 });
 

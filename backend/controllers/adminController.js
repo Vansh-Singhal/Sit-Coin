@@ -19,14 +19,14 @@ export const loginAdmin = catchAsync(async (req, res) => {
 });
 
 export const getAdmin = catchAsync(async (req, res) => {
-    const admin = req.admin.sandbox ? { fullname: 'Demo team' } : await admindb.findById(req.admin.id);
-    res.json({ admin: { fullname: admin.fullname, demo: Boolean(req.admin.sandbox) }, success: true });
+    const admin = await admindb.findById(req.admin.id);
+    res.json({ admin: { fullname: admin.fullname }, success: true });
 });
 
 // Everything a reviewer needs to be fair to both sides.
 export const getAllReversals = catchAsync(async (req, res) => {
     await settleDue();
-    const list = await reversaldb.find({ sandbox: req.admin.sandbox }).populate('sender receiver', `${people} balance`).populate('transaction').sort({ createdAt: -1 }).limit(300);
+    const list = await reversaldb.find().populate('sender receiver', `${people} balance`).populate('transaction').sort({ createdAt: -1 }).limit(300);
     res.json({
         reversals: list.map((r) => ({
             ...showReversal(r),
@@ -46,7 +46,7 @@ export const decideReversal = catchAsync(async (req, res) => {
 });
 
 export const getAllUsers = catchAsync(async (req, res) => {
-    const users = await userdb.find({ sandbox: req.admin.sandbox }).sort({ createdAt: -1, _id: 1 }).limit(500);
+    const users = await userdb.find().sort({ createdAt: -1, _id: 1 }).limit(500);
     const counts = await reversaldb.aggregate([
         { $match: { sender: { $in: users.map((u) => u._id) } } },
         { $group: { _id: '$sender', asked: { $sum: 1 }, refused: { $sum: { $cond: [{ $eq: ['$status', 'refused'] }, 1, 0] } } } },
@@ -59,17 +59,16 @@ export const getAllUsers = catchAsync(async (req, res) => {
 });
 
 export const blockUser = catchAsync(async (req, res) => {
-    const user = await userdb.findOneAndUpdate({ _id: req.params.id, sandbox: req.admin.sandbox }, { blocked: req.valid.blocked, changedAt: new Date() }, { returnDocument: 'after' });
+    const user = await userdb.findByIdAndUpdate(req.params.id, { blocked: req.valid.blocked, changedAt: new Date() }, { returnDocument: 'after' });
     if (!user) throw new AppError(404, 'We could not find that person');
     res.json({ message: user.blocked ? `${user.fullname} can't send money now` : `${user.fullname} can send money again`, success: true });
 });
 
 export const getSummary = catchAsync(async (req, res) => {
-    const { sandbox } = req.admin;
     const [groups, [sent], stopped] = await Promise.all([
-        reversaldb.aggregate([{ $match: { sandbox } }, { $group: { _id: { status: '$status', by: '$decidedBy' }, count: { $sum: 1 }, amount: { $sum: '$amount' }, refunded: { $sum: '$refunded' } } }]),
-        transactiondb.aggregate([{ $match: { sandbox, status: { $in: ['completed', 'reversed'] } } }, { $group: { _id: null, count: { $sum: 1 }, amount: { $sum: '$amount' } } }]),
-        transactiondb.countDocuments({ sandbox, status: 'cancelled' }),
+        reversaldb.aggregate([{ $group: { _id: { status: '$status', by: '$decidedBy' }, count: { $sum: 1 }, amount: { $sum: '$amount' }, refunded: { $sum: '$refunded' } } }]),
+        transactiondb.aggregate([{ $match: { status: { $in: ['completed', 'reversed'] } } }, { $group: { _id: null, count: { $sum: 1 }, amount: { $sum: '$amount' } } }]),
+        transactiondb.countDocuments({ status: 'cancelled' }),
     ]);
     const sum = (test, key = 'count') => groups.filter((g) => test(g._id)).reduce((total, g) => total + g[key], 0);
     res.json({

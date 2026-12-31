@@ -52,8 +52,7 @@ describe('payments', () => {
 
     it('stops at the daily limit', async () => {
         const [a, b] = [await newUser('Indu Nair', 500000), await newUser('Jai Rathod', 0)];
-        const ids = await mongoose.model('User').findById(a.id);
-        const old = { sender: a.id, receiver: b.id, mode: 'contact', status: 'completed', completedAt: new Date(), sandbox: ids.sandbox };
+        const old = { sender: a.id, receiver: b.id, mode: 'contact', status: 'completed', completedAt: new Date() };
         await mongoose.model('Transactions').create([1, 2].map((i) => ({ ...old, amount: 95000 * 100, clientKey: `old-key-${i}` })));
         await a.pay(b, 9000).expect(201);
         const res = await a.pay(b, 2000).expect(400);

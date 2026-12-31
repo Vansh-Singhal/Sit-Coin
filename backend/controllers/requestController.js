@@ -12,7 +12,7 @@ const share = (total, others) => Math.floor(total / (others + 1));
 export const createRequests = catchAsync(async (req, res) => {
     const { amount, note, split } = req.valid;
     const ids = [...new Set(req.valid.people)].filter((id) => !req.user._id.equals(id));
-    const people = await userdb.find({ _id: { $in: ids }, sandbox: req.user.sandbox });
+    const people = await userdb.find({ _id: { $in: ids } });
     if (!people.length || people.length !== ids.length) throw new AppError(404, 'We could not find that person');
     const each = split ? share(amount, people.length) : amount;
     if (!each) throw new AppError(400, 'That amount is too small to split');
@@ -20,7 +20,7 @@ export const createRequests = catchAsync(async (req, res) => {
     await inTransaction(async (session) => {
         const group = new mongoose.Types.ObjectId();
         await moneyrequestdb.create(
-            people.map((person) => ({ from: req.user._id, to: person._id, amount: each, note, group, sandbox: req.user.sandbox, expireAt: req.user.expireAt })),
+            people.map((person) => ({ from: req.user._id, to: person._id, amount: each, note, group })),
             { session, ordered: true },
         );
         for (const person of people) {

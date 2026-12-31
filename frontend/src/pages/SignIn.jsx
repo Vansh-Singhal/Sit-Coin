@@ -64,7 +64,7 @@ export default function SignIn({ kind }) {
           {error && !known && <p className="text-center font-semibold text-bad" role="alert">{error.text}</p>}
           <Button type="submit" wide className="mt-3" disabled={busy}>{busy ? "One moment…" : kind === "signup" ? "Create account" : "Sign in"}</Button>
         </form>
-        {kind === "signup" && <p className="mt-4 text-center"><small>You start with ₹1,000 of play money. No real money is used.</small></p>}
+        {kind === "signup" && <p className="mt-4 text-center"><small>Your account opens with ₹1,000.</small></p>}
       </Glass>
     </div>
   );

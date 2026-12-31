@@ -20,6 +20,5 @@ const limit = (minutes, count, message) =>
     });
 
 export const signInLimit = limit(15, 20, 'Too many tries. Wait a few minutes and try again');
-export const demoLimit = limit(60, 20, 'Too many demos started. Try again later');
 export const payLimit = limit(1, 20, 'That was a lot of payments. Wait a minute and try again');
 export const lookupLimit = limit(1, 40, 'Too many searches. Wait a minute and try again');

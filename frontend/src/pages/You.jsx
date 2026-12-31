@@ -73,7 +73,7 @@ export default function You() {
           <div className="set"><div><small>Account number</small><b>{spacedAccount(user.account_number)}</b></div><Button variant="round" aria-label="Copy the account number" onClick={copy}><Copy size={18} /></Button></div>
           <div className="set"><div><b>Hide my balance</b><small>Shows dots until you tap it</small></div><Switch label="Hide my balance" checked={hidden} onChange={(v) => dispatch(setHideBalance(v))} /></div>
           <div className="set"><div><b>Dark look</b><small>Same glass, at night</small></div><Switch label="Dark look" checked={dark} onChange={(v) => dispatch(setDark(v))} /></div>
-          <div className="set"><div><b>Play money</b><small>Balance {rupees(user.balance)}</small></div><Button variant="chip" disabled={busy} onClick={() => save(() => api.post("/user/topup"))}><Plus size={16} /> Add ₹5,000</Button></div>
+          <div className="set"><div><b>Add money</b><small>Balance {rupees(user.balance)}</small></div><Button variant="chip" disabled={busy} onClick={() => save(() => api.post("/user/topup"))}><Plus size={16} /> ₹5,000</Button></div>
           <Button variant="glass" wide className="mt-3" onClick={() => run(async () => { await dispatch(signOut()); navigate("/"); })}><LogOut size={18} /> Sign out</Button>
         </Glass>
         <Glass inner="p-[22px]"><h2 className="text-center">Get paid</h2><MyQR /></Glass>
