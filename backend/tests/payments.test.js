@@ -125,6 +125,7 @@ describe('accounts', () => {
         const { user } = (await a.agent.post('/api/user/photo').attach('photo', picture, { filename: 'me.png', contentType: 'image/png' }).expect(200)).body;
         assert.equal(user.photo, 'https://example.com/me.png');
         assert.equal(upload.mock.calls[0].arguments[0], 'data:image/png;base64,iVBORw==');
+        assert.deepEqual([upload.mock.calls[0].arguments[1].asset_folder, upload.mock.calls[0].arguments[1].public_id], ['payfikar', `payfikar/${a.id}`]);
         await a.agent.post('/api/user/photo').attach('photo', picture, { filename: 'me.html', contentType: 'text/html' }).expect(400);
         assert.equal(upload.mock.callCount(), 1);
     });
