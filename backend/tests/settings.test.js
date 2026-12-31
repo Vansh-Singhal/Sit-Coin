@@ -1,8 +1,22 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import request from 'supertest';
+import app from '../app.js';
+import { start, stop } from './helpers.js';
 import { explainDatabaseError, settingProblems } from '../config/settings.js';
 
 const good = { MONGODB_URI: 'mongodb+srv://me:secret@cluster.example.mongodb.net/', JWT_KEY: 'x'.repeat(32), NODE_ENV: 'production' };
+
+describe('health', () => {
+    it('is ready only while the database is connected', async () => {
+        await request(app).get('/api/health').expect(503);
+        await start();
+        const res = await request(app).get('/api/health').expect(200);
+        assert.deepEqual(res.body, { message: 'Ready', success: true });
+        await stop();
+        await request(app).get('/api/health').expect(503);
+    });
+});
 
 describe('settings', () => {
     it('accepts good settings and names each bad one', () => {

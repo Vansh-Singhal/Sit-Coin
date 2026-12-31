@@ -2,6 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import cookieParser from 'cookie-parser';
 import express from 'express';
+import mongoose from 'mongoose';
 import { errorHandler, notFound } from './middlewares/errorHandler.js';
 import adminRouter from './routes/adminRouter.js';
 import requestRouter from './routes/requestRouter.js';
@@ -17,6 +18,12 @@ app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
+
+// The host calls this to see whether the app is ready. Without the database it isn't.
+app.get('/api/health', (req, res) => {
+    const ready = mongoose.connection.readyState === 1;
+    res.set('Cache-Control', 'no-store').status(ready ? 200 : 503).json({ message: ready ? 'Ready' : 'The database is not connected', success: ready });
+});
 
 app.use('/api/user', userRouter);
 app.use('/api/transaction', transactionRouter);

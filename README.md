@@ -68,7 +68,7 @@ The `production` branch is the one to deploy.
 1. **Atlas:** create a free cluster and a database user, and allow `0.0.0.0/0` under Network Access. Railway's address changes unless you are on a plan with static addresses, so the password is what protects the database. Make it long.
 2. **Railway:** create a project from this repository, then set the branch to `production` in the service settings.
 3. **Variables:** `MONGODB_URI`, `DB_NAME` (`payfikar`), `JWT_KEY`, `CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. Leave out `PORT`, as Railway sets it.
-4. **Settings:** build with `npm run build`, start with `npm start`, and use `/` as the healthcheck path. The Node version comes from `package.json`.
+4. **Settings:** build with `npm run build`, start with `npm start`, and use `/api/health` as the healthcheck path. The Node version comes from `package.json`.
 5. **Domain:** generate one under Networking.
 
 If a setting is wrong, the server stops and the deploy log says what to fix.
