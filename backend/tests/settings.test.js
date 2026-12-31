@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import request from 'supertest';
 import app from '../app.js';
-import { start, stop } from './helpers.js';
+import { mongoose, start, stop } from './helpers.js';
 import { explainDatabaseError, settingProblems } from '../config/settings.js';
 
 const good = { MONGODB_URI: 'mongodb+srv://me:secret@cluster.example.mongodb.net/', JWT_KEY: 'x'.repeat(32), NODE_ENV: 'production' };
@@ -15,6 +15,21 @@ describe('health', () => {
         assert.deepEqual(res.body, { message: 'Ready', success: true });
         await stop();
         await request(app).get('/api/health').expect(503);
+    });
+});
+
+describe('starting up', () => {
+    it('clears short-lived records from the first release and keeps everyone else', async () => {
+        await start();
+        const users = mongoose.connection.collection('users');
+        const person = (fullname, more) => ({ fullname, email: `${fullname}@example.com`, contact: '9000000001', account_number: '501000000001', ...more });
+        await mongoose.model('User').collection.dropIndexes();
+        await users.insertMany([person('old1', { expireAt: new Date() }), person('old2', { expireAt: new Date() }), person('kept')]);
+        await mongoose.disconnect();
+        await start();
+        assert.deepEqual((await mongoose.connection.collection('users').find().toArray()).map((u) => u.fullname), ['kept']);
+        await assert.rejects(mongoose.connection.collection('users').insertOne(person('copy')), { code: 11000 });
+        await stop();
     });
 });
 
