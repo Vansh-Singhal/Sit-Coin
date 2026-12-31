@@ -5,7 +5,7 @@ import { reversaldb } from '../models/reversals.js';
 import { transactiondb } from '../models/transactions.js';
 import { userdb } from '../models/user.js';
 import { usualAmount } from '../services/insight.js';
-import { historyOf } from '../services/payments.js';
+import { paymentsBy } from '../services/payments.js';
 import { settleDue } from '../services/settle.js';
 import { peekSession } from '../middlewares/isLoggedIn.js';
 import { AppError, catchAsync } from '../utils/appError.js';
@@ -57,12 +57,15 @@ export const getSession = (req, res) => {
 
 export const getMe = catchAsync(async (req, res) => {
     await settleDue();
-    const user = await userdb.findById(req.user._id);
-    const [onHold] = await reversaldb.aggregate([
-        { $match: { receiver: user._id, status: { $in: ['asked', 'review'] } } },
-        { $group: { _id: null, total: { $sum: '$held' } } },
+    const me = req.user._id;
+    const [user, [onHold], unread] = await Promise.all([
+        userdb.findById(me),
+        reversaldb.aggregate([
+            { $match: { receiver: me, status: { $in: ['asked', 'review'] } } },
+            { $group: { _id: null, total: { $sum: '$held' } } },
+        ]),
+        notificationdb.countDocuments({ user: me, read: false }),
     ]);
-    const unread = await notificationdb.countDocuments({ user: user._id, read: false });
     res.json({ user: { ...showMe(user), onHold: onHold?.total ?? 0, unread }, success: true });
 });
 
@@ -105,8 +108,10 @@ export const findPerson = catchAsync(async (req, res) => {
 // Everyone this person has paid or been paid by, most likely next payee first.
 export const getPeople = catchAsync(async (req, res) => {
     const me = req.user._id;
-    const { history } = await historyOf(me);
-    const paidBy = await transactiondb.distinct('sender', { receiver: me, status: { $in: ['completed', 'reversed'] } });
+    const [history, paidBy] = await Promise.all([
+        paymentsBy(me),
+        transactiondb.distinct('sender', { receiver: me, status: { $in: ['completed', 'reversed'] } }),
+    ]);
     const ids = [...new Set([...history.map((p) => String(p.receiver)), ...paidBy.map(String)])];
     const people = await userdb.find({ _id: { $in: ids } });
 

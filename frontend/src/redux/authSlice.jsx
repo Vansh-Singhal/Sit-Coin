@@ -35,12 +35,21 @@ export const loadSession = () => async (dispatch) => {
   dispatch(setSession(data));
 };
 
-// Fetches the account, then everything else only if something has changed since last time.
-export const refresh = (force = false) => async (dispatch, getState) => {
+const loadAccount = () => async (dispatch, getState) => {
   const before = getState().auth.user?.changedAt;
   const { data } = await api.get("/user/me");
-  dispatch(setUser(data.user));
-  if (force || data.user.changedAt !== before) await dispatch(refreshPayments());
+  // changedAt describes the payments on screen, so it only moves when those are loaded.
+  const { changedAt, ...user } = data.user;
+  dispatch(setUser(user));
+  return changedAt !== before;
+};
+
+const loadPayments = () => async (dispatch) => dispatch(setUser({ changedAt: await dispatch(refreshPayments()) }));
+
+// Fetches the account, and everything else if something has changed since last time. With force, both load together.
+export const refresh = (force = false) => async (dispatch) => {
+  if (force) await Promise.all([dispatch(loadAccount()), dispatch(loadPayments())]);
+  else if (await dispatch(loadAccount())) await dispatch(loadPayments());
 };
 
 export const signOut = () => async (dispatch) => {

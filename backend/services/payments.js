@@ -9,14 +9,18 @@ import { slipCheck } from './insight.js';
 
 const DELIVERED = ['completed', 'reversed'];
 
-// The sender's delivered payments, newest first, and the people they went to.
-export const historyOf = async (senderId, exceptId = null) => {
-    const history = await transactiondb
+// The sender's delivered payments, newest first.
+export const paymentsBy = (senderId, exceptId = null) =>
+    transactiondb
         .find({ sender: senderId, status: { $in: DELIVERED }, _id: { $ne: exceptId } })
         .select('receiver amount createdAt status')
         .sort({ createdAt: -1 })
         .limit(300)
         .lean();
+
+// The same payments and the people they went to.
+export const historyOf = async (senderId, exceptId = null) => {
+    const history = await paymentsBy(senderId, exceptId);
     const people = await userdb.find({ _id: { $in: history.map((p) => p.receiver) } }).select('fullname').lean();
     return { history, people };
 };

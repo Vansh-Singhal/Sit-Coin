@@ -31,8 +31,15 @@ export const cancelTransfer = catchAsync(async (req, res) => {
 
 export const getUserTransactions = catchAsync(async (req, res) => {
     const me = req.user._id;
-    const payments = await transactiondb.find(visibleTo(me)).populate('sender receiver', people).sort({ createdAt: -1 }).limit(500);
-    const reversals = await reversaldb.find({ transaction: { $in: payments.map((p) => p._id) } });
+    const [payments, reversals] = await Promise.all([
+        transactiondb.find(visibleTo(me)).populate('sender receiver', people).sort({ createdAt: -1 }).limit(500),
+        reversaldb.find({ $or: [{ sender: me }, { receiver: me }] }),
+    ]);
     const byPayment = new Map(reversals.map((r) => [String(r.transaction), r]));
-    res.json({ transactions: payments.map((p) => showPayment(p, me, byPayment.get(String(p._id)))), success: true });
+    res.json({
+        transactions: payments.map((p) => showPayment(p, me, byPayment.get(String(p._id)))),
+        // Read before the payments, so the app never takes an older list for a newer one.
+        changedAt: req.user.changedAt,
+        success: true,
+    });
 });
