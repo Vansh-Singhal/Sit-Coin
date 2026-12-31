@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import { userdb } from '../models/user.js';
 import { admindb } from '../models/admin.js';
@@ -33,7 +34,7 @@ export const isAdmin = catchAsync(async (req, res, next) => {
     if (session.role !== 'admin') throw new AppError(403, 'Only the team can do this');
     // Demo reviewers have no admin account. They can only ever see their own sandbox.
     if (!session.sandbox && !(await admindb.exists({ _id: session.id }))) throw new AppError(401, 'Please sign in');
-    req.admin = { id: session.id, sandbox: session.sandbox ?? null };
+    req.admin = { id: session.id, sandbox: session.sandbox ? new mongoose.Types.ObjectId(session.sandbox) : null };
     next();
 });
 

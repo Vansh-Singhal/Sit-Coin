@@ -1,22 +1,18 @@
-import React, { StrictMode } from "react";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { ToastContainer } from "react-toastify";
-import App from "./App.jsx";
+import { Provider } from "react-redux";
 import { persistStore } from "redux-persist";
 import { PersistGate } from "redux-persist/integration/react";
-import { Provider } from "react-redux";
+import App from "./App.jsx";
 import store from "./redux/store.jsx";
 import "./index.css";
-
-const persistor = persistStore(store);
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
+      <PersistGate loading={null} persistor={persistStore(store)}>
         <App />
       </PersistGate>
     </Provider>
-    <ToastContainer hideProgressBar={true} theme="colored" />
   </StrictMode>
 );

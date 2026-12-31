@@ -15,7 +15,7 @@ export const median = (numbers) => {
 // What someone normally sends to this person, or in general when there is no history with them yet.
 export const usualAmount = (history, receiverId) => {
     const toThem = history.filter((p) => same(p.receiver, receiverId)).map((p) => p.amount);
-    if (toThem.length) return { amount: median(toThem), known: true };
+    if (toThem.length) return { amount: Math.round(median(toThem) / RUPEE) * RUPEE || median(toThem), known: true };
     return { amount: history.length >= 3 ? median(history.map((p) => p.amount)) : null, known: false };
 };
 
@@ -156,7 +156,7 @@ export const scoreUndo = ({ payment, receiver, reason, history, people, requests
     const parts = [
         part('speed', 'How soon you noticed', speed, 30, `You asked ${ago(waited)}`),
         part('evidence', 'What your payments show', proof, 35, proofWhy),
-        part('record', 'Your undo record', record, 20, refunds + refused ? `${plural(refunds, 'refund')} and ${refused} refused in 6 months` : 'You rarely take money back'),
+        part('record', 'Your undo record', record, 20, refunds + refused ? `${plural(refunds, 'refund')} in 6 months${refused ? `, ${refused} refused` : ''}` : 'No refunds in 6 months'),
         part('amount', 'Size of the payment', size, 15, `${rupees(payment.amount)} is ${size > 0.7 ? 'a small' : size > 0.35 ? 'a medium' : 'a large'} amount`),
     ];
     return { score: parts.reduce((sum, p) => sum + p.points, 0), parts };
@@ -167,7 +167,7 @@ export const scoreUndo = ({ payment, receiver, reason, history, people, requests
 export const routeUndo = ({ score, parts, amount, waited, receiverBalance, instantThisMonth }) => {
     const proof = parts.find((p) => p.key === 'evidence').points;
     if (score < rules.receiverAt) return { route: 'review', why: 'The score is low, so our team looks at it first' };
-    if (score < rules.instantAt) return { route: 'asked', why: 'We ask the person you paid first' };
+    if (score < rules.instantAt) return { route: 'asked', why: 'They have 24 hours to reply' };
     if (proof < rules.instantProof) return { route: 'asked', why: "Your payments don't show that this was a mistake, so we ask them first" };
     if (waited > rules.instantWithin) return { route: 'asked', why: 'Refunds are only instant on the first day' };
     if (amount > rules.instantUpTo) return { route: 'asked', why: `Refunds above ${rupees(rules.instantUpTo)} are never automatic` };

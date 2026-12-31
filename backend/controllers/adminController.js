@@ -26,12 +26,14 @@ export const getAdmin = catchAsync(async (req, res) => {
 // Everything a reviewer needs to be fair to both sides.
 export const getAllReversals = catchAsync(async (req, res) => {
     await settleDue();
-    const list = await reversaldb.find({ sandbox: req.admin.sandbox }).populate('sender receiver', people).populate('transaction').sort({ createdAt: -1 }).limit(300);
+    const list = await reversaldb.find({ sandbox: req.admin.sandbox }).populate('sender receiver', `${people} balance`).populate('transaction').sort({ createdAt: -1 }).limit(300);
     res.json({
         reversals: list.map((r) => ({
             ...showReversal(r),
             sender: showPerson(r.sender),
             receiver: showPerson(r.receiver),
+            // What a refund would really bring back: it never takes the receiver below zero.
+            available: Math.min(r.amount, r.held + r.receiver.balance),
             payment: { note: r.transaction.note, mode: r.transaction.mode, createdAt: r.transaction.createdAt },
         })),
         success: true,

@@ -136,6 +136,9 @@ describe('demo', () => {
         await as(null).expect(200);
         const { reversals } = (await me.agent.get('/api/admin/reversals').expect(200)).body;
         assert.equal(reversals.length, 4);
+        const { summary } = (await me.agent.get('/api/admin/summary').expect(200)).body;
+        assert.equal(Object.values(summary.outcomes).reduce((a, b) => a + b, 0), 4);
+        assert.ok(summary.payments > 0);
         await me.agent.post(`/api/admin/reversals/${reversal.id}/decide`).send({ decision: 'refund', note: 'ok' }).expect(200);
         await as(people[0].id).expect(200);
         assert.equal((await me.payments()).find((p) => p.id === payment.id).status, 'reversed');
