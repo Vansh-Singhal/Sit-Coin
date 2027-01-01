@@ -67,7 +67,7 @@
 }
 
 @theme inline {
-  --font-sans: Onest, "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Onest Variable", "Segoe UI", system-ui, sans-serif;
   --color-ink: var(--ink);
   --color-mut: var(--mut);
   --color-good: var(--good);

@@ -59,7 +59,7 @@ function TopBar({ tabs, team }) {
           <>
             <SearchBox />
             <Notices />
-            <Link to="/you" aria-label="You"><Avatar person={user} className="!h-[46px] !w-[46px]" /></Link>
+            <Link to="/you"><span className="sr-only">You</span><Avatar person={user} className="!h-[46px] !w-[46px]" /></Link>
           </>
         )}
       </div>

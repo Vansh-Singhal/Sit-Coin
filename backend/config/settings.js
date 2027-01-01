@@ -1,3 +1,9 @@
+// Databases for development and tests are named for it, such as payfikar_dev.
+export const isDevDatabase = (name) => /.+_(dev|test)$/.test(name ?? '');
+
+// Where photos go, so pictures from development never mix with the live ones.
+export const photoFolder = (env = process.env) => env.CLOUDINARY_FOLDER || (isDevDatabase(env.DB_NAME) ? 'payfikar-dev' : 'payfikar');
+
 // Finds missing or unusable settings before they turn into confusing errors.
 export const settingProblems = (env = process.env) => {
     const problems = [];

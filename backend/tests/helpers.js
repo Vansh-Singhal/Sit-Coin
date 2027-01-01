@@ -3,7 +3,9 @@ import request from 'supertest';
 
 process.env.JWT_KEY = 'test-key';
 process.env.NODE_ENV = 'test';
-process.env.MONGODB_URI = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/?replicaSet=rs0';
+// run.js starts this database. Tests never touch any other.
+if (!process.env.TEST_MONGODB_URI) throw new Error('Run the tests with npm test');
+process.env.MONGODB_URI = process.env.TEST_MONGODB_URI;
 process.env.DB_NAME = `payfikar_test_${process.pid}`;
 
 const { default: app } = await import('../app.js');

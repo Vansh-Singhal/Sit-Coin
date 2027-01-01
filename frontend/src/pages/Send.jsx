@@ -178,7 +178,7 @@ export default function Send() {
 
   return (
     <div className="page bare send">
-      {!wide && <><i className="coin-at" /><PhoneHeader title="Send money" /></>}
+      {wide ? <h1 className="sr-only" tabIndex={-1}>Send money</h1> : <><i className="coin-at" /><PhoneHeader title="Send money" /></>}
       {wide ? (
         <div className="cols">
           <div className="left"><i className="coin-at" />{form}</div>

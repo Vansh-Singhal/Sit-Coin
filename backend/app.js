@@ -2,6 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import cookieParser from 'cookie-parser';
 import express from 'express';
+import helmet from 'helmet';
 import mongoose from 'mongoose';
 import { errorHandler, notFound } from './middlewares/errorHandler.js';
 import adminRouter from './routes/adminRouter.js';
@@ -13,9 +14,25 @@ import userRouter from './routes/userRouter.js';
 const app = express();
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '../frontend/dist');
 
-app.disable('x-powered-by');
 // The host puts a proxy in front of the app. Rate limits need the visitor's address, not the proxy's.
 app.set('trust proxy', 1);
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            // The QR reader is WebAssembly.
+            scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
+            // React and the animations set style attributes.
+            styleSrc: ["'self'", "'unsafe-inline'"],
+            imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
+            // Small fonts and the scanner's sound are built into the code as data.
+            fontSrc: ["'self'", 'data:'],
+            mediaSrc: ["'self'", 'data:', 'blob:'],
+            // Lets a production build run on your own computer, without https.
+            upgradeInsecureRequests: null,
+        },
+    },
+}));
 app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
 
@@ -33,8 +50,10 @@ app.use('/api/admin', adminRouter);
 app.use('/api', notFound);
 
 if (process.env.NODE_ENV === 'production') {
-    app.use(express.static(dist));
-    app.get('*', (req, res) => res.sendFile(path.join(dist, 'index.html')));
+    // Vite puts a code from the contents in these names, so they never change. The page itself must stay fresh.
+    app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }), notFound);
+    app.use(express.static(dist, { index: false, maxAge: '1h' }));
+    app.get('*', (req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(dist, 'index.html')));
 }
 
 app.use(errorHandler);
