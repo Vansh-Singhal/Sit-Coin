@@ -1,8 +1,8 @@
-import { UNDO_WINDOW } from "./constant.jsx";
 import { timeLeft } from "./format.js";
 
 export const canUndo = (p) => Boolean(p.undoUntil) && new Date(p.undoUntil) > Date.now();
-export const undoPart = (p) => Math.min(1, Math.max(0, (new Date(p.undoUntil) - Date.now()) / UNDO_WINDOW));
+// Days left to undo, counted the way timeLeft says them. The last day counts as one.
+export const undoDays = (p) => Math.min(7, Math.max(1, Math.ceil((new Date(p.undoUntil) - Date.now()) / 86_400_000)));
 export const isOpen = (r) => Boolean(r) && ["asked", "review"].includes(r.status);
 
 // Someone asked for this payment back and is waiting for this person's answer.

@@ -35,7 +35,7 @@ function AmountInput({ value, onChange, keypad, onEnter, readOnly }) {
 const Keypad = ({ value, onChange }) => (
   <div className="keys my-3">
     {[..."123456789.0"].map((k) => <button key={k} type="button" onClick={() => onChange(cleanAmount(k === "." && value.includes(".") ? value : value + k))}>{k}</button>)}
-    <button type="button" aria-label="Delete" onClick={() => onChange(value.slice(0, -1))}><Delete size={22} /></button>
+    <button type="button" aria-label="Delete" onClick={() => onChange(value.slice(0, -1))}><Delete size={18} /></button>
   </div>
 );
 
@@ -46,7 +46,7 @@ function AccountField({ account, onChange, person, searching }) {
   return (
     <>
       <Field className="mt-3" label="Account number" inputMode="numeric" autoComplete="off" value={spacedAccount(digits)} placeholder="5010 0000 0000" onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 12))} />
-      <p className={cn("mt-1.5 px-2 text-sm", person ? "font-semibold" : "text-mut")} role="status">{hint}</p>
+      <p className={cn("mt-2 text-sm", person ? "font-medium" : "text-mut")} role="status">{hint}</p>
     </>
   );
 }
@@ -130,23 +130,23 @@ export default function Send() {
   const tooMuch = paise > user.balance;
 
   const picked = person && (
-    <div className="box mb-1 mt-3 !min-h-[58px] !rounded-[29px] !pl-2">
+    <div className="box who mb-1 mt-3">
       <Avatar person={person} />
       <span className="min-w-0 flex-1"><b className="block truncate">{person.fullname}</b><small>{asked ? "Asked you for this" : mode === "contact" ? maskPhone(person.contact) : "From their account number"}</small></span>
     </div>
   );
 
   const form = (
-    <Glass morph="main" className="form" inner="px-[18px] pb-[18px] pt-9 min-[1080px]:mx-auto min-[1080px]:max-w-[600px] min-[1080px]:px-10 min-[1080px]:pb-9 min-[1080px]:pt-[70px]">
+    <Glass morph="main" className="form" inner="px-5 pb-5 pt-9 min-[1080px]:mx-auto min-[1080px]:max-w-[560px] min-[1080px]:px-8 min-[1080px]:pb-10 min-[1080px]:pt-16">
       {!asked && <Segmented name="How to pay" options={MODES} value={mode} onChange={changeMode} />}
       {asked && picked}
       {!asked && mode === "contact" && (
         <>
           {person && (
-            <button type="button" className="box mb-1 mt-3 !min-h-[58px] !rounded-[29px] !pl-2 text-left" aria-expanded={picking} onClick={() => setPicking(!picking)}>
+            <button type="button" className="box who mb-1 mt-3" aria-expanded={picking} onClick={() => setPicking(!picking)}>
               <Avatar person={person} />
               <span className="min-w-0 flex-1"><b className="block truncate">{person.fullname}</b><small>{maskPhone(person.contact)}</small></span>
-              <ChevronDown size={19} className={cn("transition-transform", picking && "rotate-180")} />
+              <ChevronDown size={18} className={cn("transition-transform", picking && "rotate-180")} />
             </button>
           )}
           {picking && <PersonPicker chosen={person ? [person] : []} initial={person ? "" : find} onPick={(p) => { setPerson(p); setPicking(false); }} />}

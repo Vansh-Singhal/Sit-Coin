@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -36,22 +36,21 @@ export default function QuickBox() {
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (useful && !plan.unclear) open(); }}>
       <label className="box">
-        <Sparkles size={18} className="flex-none" aria-hidden="true" />
         <span className="sr-only">Type a payment the way you would say it</span>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Try “${example}”`} autoComplete="off" enterKeyHint="go" />
       </label>
       <div aria-live="polite">
         {plan?.unclear ? (
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="px-1 text-sm">Which one?</span>
+            <span className="text-sm">Which one?</span>
             {plan.unclear.map((p) => <Button key={p.id} variant="chip" onClick={() => open([...plan.people, p])}>{p.fullname}</Button>)}
           </div>
         ) : useful ? (
           <Button type="submit" variant="glass" wide className="mt-2 !justify-between">
             <span className="truncate">{verbs[plan.kind]} {plan.amount ? rupees(plan.amount) : "money"}{who ? ` ${joiner} ${who}` : ""}{plan.note ? ` for ${plan.note}` : ""}</span>
-            <ArrowRight size={19} />
+            <ArrowRight size={18} />
           </Button>
-        ) : text.trim().length > 3 && <p className="px-2 pt-2 text-sm text-mut">Add an amount and a name, like “{example}”.</p>}
+        ) : text.trim().length > 3 && <p className="pt-2 text-sm text-mut">Add an amount and a name, like “{example}”.</p>}
       </div>
     </form>
   );

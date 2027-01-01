@@ -8,12 +8,16 @@ setZXingModuleOverrides({ locateFile: (path, prefix) => (path.endsWith(".wasm") 
 // No minimum size, because the library's own default rejects simple 640x480 cameras.
 const CAMERA = { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } };
 
+// Without a camera there is nothing to show, so only the message stays.
+const noCamera = (error) => ["NotAllowedError", "NotFoundError", "NotReadableError", "OverconstrainedError", "SecurityError"].includes(error?.name);
+
 const cameraText = (error) =>
   error?.name === "NotAllowedError" ? "The camera is blocked. Allow it in your browser, or pay by account number." : "We couldn't open a camera. You can pay by account number.";
 
 // Reads Payfikar codes only: payfikar:<12-digit account>?amount=<rupees>
 export default function Scanner({ onFound }) {
   const [message, setMessage] = useState("Point the camera at a Payfikar code");
+  const [closed, setClosed] = useState(false);
   const read = ([code]) => {
     const match = /^payfikar:(\d{12})(?:\?amount=(\d+(?:\.\d{1,2})?))?$/.exec(code?.rawValue ?? "");
     if (match) onFound({ account: match[1], amount: match[2] ?? "" });
@@ -21,10 +25,10 @@ export default function Scanner({ onFound }) {
   };
   return (
     <>
-      <div className="mt-3 aspect-[4/3] overflow-hidden rounded-[26px] bg-[#0a3a48] text-[#eafffb]">
-        <QrScanner onScan={read} onError={(error) => setMessage(cameraText(error))} formats={["qr_code"]} constraints={CAMERA} sound={false} components={{ finder: false }} styles={{ container: { width: "100%", height: "100%" }, video: { objectFit: "cover" } }} />
-      </div>
-      <p className="mt-3 text-center" role="status">{message}</p>
+      {!closed && <div className="mt-3 aspect-[4/3] overflow-hidden rounded-lg bg-[#0a3a48] text-[#eafffb]">
+        <QrScanner onScan={read} onError={(error) => { setMessage(cameraText(error)); setClosed(noCamera(error)); }} formats={["qr_code"]} constraints={CAMERA} sound={false} components={{ finder: false }} styles={{ container: { width: "100%", height: "100%" }, video: { objectFit: "cover" } }} />
+      </div>}
+      <p className={closed ? "note mt-3" : "mt-3 text-center"} role="status">{message}</p>
     </>
   );
 }

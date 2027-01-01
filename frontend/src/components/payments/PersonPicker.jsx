@@ -38,7 +38,7 @@ export default function PersonPicker({ chosen, onPick, initial = "", limit = 6 }
         <span className="sr-only">Name or 10-digit mobile number</span>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Name or mobile number" autoComplete="off" />
       </label>
-      <div className="grid gap-1.5">
+      <div className="rows -mx-3">
         {list.slice(0, limit).map((p) => (
           <Row key={p.id} aria-pressed={chosen.some((c) => c.id === p.id)} onClick={() => onPick(p)}>
             <Avatar person={p} />
@@ -49,10 +49,10 @@ export default function PersonPicker({ chosen, onPick, initial = "", limit = 6 }
       </div>
       {!list.length && (
         <Empty>
-          {!text && "Type a 10-digit mobile number to find someone."}
+          {!text && "Type a 10-digit mobile number to find someone"}
           {text && !isNumber && "Nobody you know by that name. Try their mobile number."}
           {isNumber && !complete && "Keep going. Mobile numbers have 10 digits."}
-          {complete && (found ? "Nobody on Payfikar has this number." : "Looking…")}
+          {complete && (found ? "Nobody on Payfikar has this number" : "Looking…")}
         </Empty>
       )}
     </div>

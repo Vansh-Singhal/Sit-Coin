@@ -12,4 +12,3 @@ export const MODES = { contact: "Contact", qr: "QR", bank: "Bank" };
 
 export const INSTANT_AT = 70;
 export const RECEIVER_AT = 40;
-export const UNDO_WINDOW = 7 * 24 * 60 * 60 * 1000;

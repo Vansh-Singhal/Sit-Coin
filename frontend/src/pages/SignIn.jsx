@@ -55,16 +55,16 @@ export default function SignIn({ kind }) {
     <div className="page bare login">
       <i className="coin-at" />
       {wide ? <Link to="/" className="absolute left-11 top-6"><Logo /></Link> : <PhoneHeader title={title} back="/" />}
-      <Glass morph="main" className="mx-auto mt-[74px] max-w-[460px] min-[1080px]:mt-[60px]" inner="px-[22px] pb-6 pt-14 min-[1080px]:px-9 min-[1080px]:pt-16">
+      <Glass morph="main" className="mx-auto mt-[72px] max-w-[440px] min-[1080px]:mt-[60px]" inner="px-5 pb-6 pt-14 min-[1080px]:px-8 min-[1080px]:pb-8 min-[1080px]:pt-16">
         {wide && <h1 className="sr-only" tabIndex={-1}>{title}</h1>}
         {kind !== "team" && <Segmented name="account" className="mb-4" options={[["login", "Sign in"], ["signup", "New account"]]} value={kind} onChange={(k) => { setError(null); navigate(`/${k}`, { replace: true }); }} />}
-        <form className="grid gap-3" onSubmit={submit} noValidate>
+        <form className="grid gap-4" onSubmit={submit} noValidate>
           {names.map((n) => <Field key={n} {...fields[n]} {...set(n)} />)}
           <Field label={kind === "signup" ? "Password, at least 8 characters" : "Password"} type="password" autoComplete={kind === "signup" ? "new-password" : "current-password"} {...set("password")} />
-          {error && !known && <p className="text-center font-semibold text-bad" role="alert">{error.text}</p>}
-          <Button type="submit" wide className="mt-3" disabled={busy}>{busy ? "One moment…" : kind === "signup" ? "Create account" : "Sign in"}</Button>
+          {error && !known && <p className="text-center text-bad" role="alert">{error.text}</p>}
+          <Button type="submit" wide className="mt-2" disabled={busy}>{busy ? "One moment…" : kind === "signup" ? "Create account" : "Sign in"}</Button>
         </form>
-        {kind === "signup" && <p className="mt-4 text-center"><small>Your account opens with ₹1,000.</small></p>}
+        {kind === "signup" && <p className="mt-4 text-center"><small>Your account opens with ₹1,000</small></p>}
       </Glass>
     </div>
   );
