@@ -3,7 +3,25 @@ import { describe, it } from 'node:test';
 import request from 'supertest';
 import app from '../app.js';
 import { mongoose, start, stop } from './helpers.js';
-import { explainDatabaseError, settingProblems } from '../config/settings.js';
+import { explainDatabaseError, photoFolder, settingProblems } from '../config/settings.js';
+
+describe('pages', () => {
+    it('only run their own code', async () => {
+        const { headers } = await request(app).get('/api/health');
+        assert.match(headers['content-security-policy'], /default-src 'self'/);
+        assert.doesNotMatch(headers['content-security-policy'].match(/script-src [^;]*/)[0], /unsafe-inline|'unsafe-eval'/);
+        assert.equal(headers['x-powered-by'], undefined);
+    });
+});
+
+describe('photos', () => {
+    it('keeps pictures from development away from the live ones', () => {
+        assert.equal(photoFolder({ DB_NAME: 'payfikar' }), 'payfikar');
+        assert.equal(photoFolder({}), 'payfikar');
+        assert.equal(photoFolder({ DB_NAME: 'payfikar_dev' }), 'payfikar-dev');
+        assert.equal(photoFolder({ DB_NAME: 'payfikar_dev', CLOUDINARY_FOLDER: 'mine' }), 'mine');
+    });
+});
 
 const good = { MONGODB_URI: 'mongodb+srv://me:secret@cluster.example.mongodb.net/', JWT_KEY: 'x'.repeat(32), NODE_ENV: 'production' };
 

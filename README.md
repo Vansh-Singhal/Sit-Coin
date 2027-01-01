@@ -2,6 +2,18 @@
 
 **Pay befikar.** A payment app that has your back when you slip up. It catches likely mistakes before the money leaves, and gives you 7 days to take a payment back.
 
+**Live: [payfikar-production.up.railway.app](https://payfikar-production.up.railway.app)**
+
+Built with MongoDB, Express, React and Node.js. It was called Sitcoin before.
+
+![The home page: balance, things that need an answer, and a payment that can still be taken back](docs/home.jpg)
+
+| Home | Undo | Send |
+| --- | --- | --- |
+| ![The home page on a phone](docs/phone-home.jpg) | ![Payments that can still be taken back](docs/phone-undo.jpg) | ![Sending money](docs/phone-send.jpg) |
+
+![The team area: both sides of a request, its score and why](docs/team.jpg)
+
 ## What it does
 
 - **Slip check.** Before a payment leaves, it looks for a repeated payment, an amount far from normal, a name that looks like someone you usually pay, and large first payments. If you still send it, the payment is held for 60 seconds so you can cancel.
@@ -32,51 +44,63 @@ If the receiver doesn't reply, amounts up to ₹10,000 that were fully set aside
 
 The rules are in `backend/utils/rules.js`, and the scoring is in `backend/services/insight.js`.
 
-## Run it
+## Run it on your computer
 
-You need Node 22 and MongoDB with transactions: Atlas, or a local server running as a replica set.
+You need [Node.js](https://nodejs.org) 26 and MongoDB with transactions. The free [Atlas](https://www.mongodb.com/atlas) plan is enough. A local server has to run as a replica set.
 
 ```bash
-cp .env.example .env        # then fill in MONGODB_URI and JWT_KEY
+git clone https://github.com/Vansh-Singhal/Payfikar.git
+cd Payfikar
 npm install
 npm install --prefix frontend
-npm run dev                 # the server, on port 3000
+cp .env.example .env
+```
+
+Fill in `MONGODB_URI`, `JWT_KEY` and `SEED_PASSWORD` in `.env`. Then run the server and the pages, each in its own terminal:
+
+```bash
+npm run seed
+npm run dev
+```
+
+```bash
 npm run dev --prefix frontend
 ```
 
-For production, run `npm install`, `npm run build` and then `npm start`. One server handles both the API and the pages.
+Open http://localhost:5173 and sign in as `aarav.nair@payfikar.in`, or at `/team/login` as `team@payfikar.in`. The password for both is your `SEED_PASSWORD`.
 
-Check your settings against the real services at any time:
+### Commands
 
-```bash
-npm run check-setup
-```
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs the server and restarts it on changes |
+| `npm run build`, then `npm start` | Builds the pages, then serves everything from one server |
+| `npm run seed` | Fills the database with people and payments. It empties a database whose name ends in `_dev` or `_test` first, and refuses any other that already has data. |
+| `npm run seed:live` | The same for a new, empty live database, using `.env.production` |
+| `npm run check-setup` | Tries your settings against the real services |
+| `npm run create-admin -- "Full Name" name@example.com "password"` | Creates a team account, or resets its password. There is no public sign-up for reviewers. |
+| `npm run lint` | Checks the code style |
+| `npm test` | Tests payments, undo and security on a private database in memory |
+| `npm test --prefix frontend` | Tests the quick box |
+| `npm run test:e2e` | Builds the app and tests it in a real browser. Run `npx playwright install chromium` once first. |
 
-Create a team account from the command line. There is no public sign-up for reviewers:
+The tests never use your database or your Cloudinary account. The first `npm test` downloads MongoDB, which is several hundred megabytes. GitHub runs all of them on every pull request.
 
-```bash
-npm run create-admin -- "Full Name" name@example.com "a password of 12 or more characters"
-```
+### Settings
 
-## Deploy on Railway
+| Name | Needed | What it is |
+| --- | --- | --- |
+| `MONGODB_URI` | Yes | The database address |
+| `JWT_KEY` | Yes | A long random text that signs the sign-in cookies. Changing it signs everyone out. |
+| `DB_NAME` | No | The database to use. Default `payfikar` |
+| `PORT` | No | Default `3000` |
+| `CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | For photos | From your Cloudinary dashboard |
+| `CLOUDINARY_FOLDER` | No | The folder for photos. Default `payfikar`, or `payfikar-dev` when `DB_NAME` ends in `_dev` or `_test` |
+| `SEED_PASSWORD` | For `npm run seed` | The password of every account it adds |
 
-The `production` branch is the one to deploy.
+## Put it online
 
-1. **Atlas:** create a free cluster and a database user, and allow `0.0.0.0/0` under Network Access. Railway's address changes unless you are on a plan with static addresses, so the password is what protects the database. Make it long.
-2. **Railway:** create a project from this repository, then set the branch to `production` in the service settings.
-3. **Variables:** `MONGODB_URI`, `DB_NAME` (`payfikar`), `JWT_KEY`, `CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. Leave out `PORT`, as Railway sets it.
-4. **Settings:** build with `npm run build`, start with `npm start`, and use `/api/health` as the healthcheck path. The Node version comes from `package.json`.
-5. **Domain:** generate one under Networking.
-
-If a setting is wrong, the server stops and the deploy log says what to fix.
-
-## Tests
-
-```bash
-npm test                      # payments, undo and security. Needs MongoDB on port 27017, or TEST_MONGODB_URI
-npm test --prefix frontend    # the quick box
-npm run lint --prefix frontend
-```
+[DEPLOY.md](DEPLOY.md) has every step for Railway, Atlas and Cloudinary.
 
 ## How it is built
 
@@ -87,9 +111,11 @@ backend/
   routes, middlewares, controllers   checks the request and shapes the reply
   services/                          the rules: ledger, insight, payments, undo
   models/                            MongoDB schemas
+  scripts/, tests/                   setup commands and API tests
 frontend/src/
   pages/, components/                screens and shared parts
   redux/, hooks/, utils/             state, live updates and helpers
+e2e/                                 browser tests
 ```
 
 - Amounts are whole paise, so there are no rounding errors.

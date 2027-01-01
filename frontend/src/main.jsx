@@ -5,6 +5,7 @@ import { persistStore } from "redux-persist";
 import { PersistGate } from "redux-persist/integration/react";
 import App from "./App.jsx";
 import store from "./redux/store.jsx";
+import "@fontsource-variable/onest";
 import "./index.css";
 
 createRoot(document.getElementById("root")).render(

@@ -5,7 +5,6 @@ const dbgr = debug('development:error');
 
 export const notFound = (req, res) => res.status(404).json({ message: 'Not found', success: false });
 
-// eslint-disable-next-line no-unused-vars
 export const errorHandler = (err, req, res, next) => {
     if (err instanceof multer.MulterError) {
         return res.status(400).json({ message: 'Choose one picture under 2 MB', success: false });

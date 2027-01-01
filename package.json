@@ -7,14 +7,16 @@
     "dev": "nodemon --watch backend backend/server.js",
     "start": "NODE_ENV=production node backend/server.js",
     "build": "npm ci --prefix frontend --include=dev && npm run build --prefix frontend",
-    "test": "NODE_ENV=test node --test backend/tests/*.test.js",
+    "lint": "eslint .",
+    "test": "node backend/tests/run.js",
+    "test:e2e": "npm run build --prefix frontend && playwright test",
+    "seed": "node backend/scripts/seed.js",
+    "seed:live": "node --env-file=.env.production backend/scripts/seed.js",
     "check-setup": "node backend/scripts/checkSetup.js",
     "create-admin": "node backend/scripts/createAdmin.js"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "description": "Backend for Payfikar",
+  "description": "A payments app with smart undo",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.5.1",
@@ -23,6 +25,7 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.14.2",
     "multer": "^2.5.0",
@@ -30,10 +33,19 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.1",
+    "mongodb-memory-server-core": "^12.1.0",
     "nodemon": "^3.1.15",
     "supertest": "^7.3.2"
   },
   "engines": {
-    "node": "22.x"
-  }
+    "node": "26.x"
+  },
+  "private": true
 }
