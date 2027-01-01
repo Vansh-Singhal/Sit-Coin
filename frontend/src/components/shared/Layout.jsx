@@ -9,6 +9,7 @@ import Backdrop from "@/components/glass/Backdrop";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/hooks/useAction";
 import { useWide } from "@/hooks/useWide";
+import { glide } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/redux/authSlice";
 import Notices from "./Notices";
@@ -24,10 +25,10 @@ function SearchBox() {
   const { pathname } = useLocation();
   const change = (q) => navigate(`/history?q=${encodeURIComponent(q)}`, { replace: pathname === "/history" });
   return (
-    <label className="box !min-h-[46px] !w-[clamp(130px,13vw,190px)] !px-4">
+    <label className="box !min-h-11 !w-44 !px-3">
       <Search size={18} aria-hidden="true" />
       <span className="sr-only">Search payments</span>
-      <input className="!h-[46px]" value={pathname === "/history" ? (params.get("q") ?? "") : ""} onChange={(e) => change(e.target.value)} placeholder="Search" />
+      <input className="!h-11" value={pathname === "/history" ? (params.get("q") ?? "") : ""} onChange={(e) => change(e.target.value)} placeholder="Search" />
     </label>
   );
 }
@@ -41,25 +42,25 @@ function TopBar({ tabs, team }) {
     <header className="topbar">
       <Link to={tabs[0][0]} className="justify-self-start"><Logo /></Link>
       <nav className="g" aria-label="Main">
-        <i className="sh rounded-[28px]" />
+        <i className="sh rounded-[14px]" />
         <div className="in seg">
           {tabs.map(([to, , label]) => {
             const active = isActive(to, pathname);
             return (
               <Link key={to} to={to} aria-current={active ? "page" : undefined}>
-                {active && <motion.i layoutId="top-tab" transition={{ type: "spring", stiffness: 320, damping: 30 }} style={{ borderRadius: 22 }} />}
+                {active && <motion.i layoutId="top-tab" transition={glide} style={{ borderRadius: 10 }} />}
                 <span>{label}</span>
               </Link>
             );
           })}
         </div>
       </nav>
-      <div className="flex justify-end gap-2.5">
-        {team ? <Button variant="chip" onClick={() => run(() => dispatch(signOut()))}><LogOut size={17} /> Sign out</Button> : (
+      <div className="flex justify-end gap-2">
+        {team ? <Button variant="chip" onClick={() => run(() => dispatch(signOut()))}><LogOut size={18} /> Sign out</Button> : (
           <>
             <SearchBox />
             <Notices />
-            <Link to="/you"><span className="sr-only">You</span><Avatar person={user} className="!h-[46px] !w-[46px]" /></Link>
+            <Link to="/you"><span className="sr-only">You</span><Avatar person={user} className="!h-11 !w-11" /></Link>
           </>
         )}
       </div>
@@ -73,16 +74,16 @@ function TabBar({ tabs, team }) {
   const [run] = useAction();
   const tab = ([to, Icon, label]) => {
     const active = isActive(to, pathname);
-    return <Link key={to} to={to} aria-current={active ? "page" : undefined}><Icon size={22} />{label}</Link>;
+    return <Link key={to} to={to} aria-current={active ? "page" : undefined}><Icon size={20} />{label}</Link>;
   };
   return (
     <nav className="g tabbar" aria-label="Main">
-      <i className="sh rounded-[37px]" />
+      <i className="sh" />
       <div className="in">
-        {team ? <>{tabs.map(tab)}<button type="button" onClick={() => run(() => dispatch(signOut()))}><LogOut size={22} />Sign out</button></> : (
+        {team ? <>{tabs.map(tab)}<button type="button" onClick={() => run(() => dispatch(signOut()))}><LogOut size={20} />Sign out</button></> : (
           <>
             {tabs.slice(0, 2).map(tab)}
-            <Link to="/send?mode=qr" className="scan" aria-label="Scan to pay"><ScanLine size={25} /></Link>
+            <Link to="/send?mode=qr" className="scan" aria-label="Scan to pay"><ScanLine size={20} /></Link>
             {tabs.slice(2).map(tab)}
           </>
         )}

@@ -5,7 +5,7 @@ export function Field({ label, error, as: Tag = "input", className, ...props }) 
     <label className={cn("field", className)}>
       <span>{label}</span>
       <Tag className="box" aria-invalid={Boolean(error)} {...props} />
-      {error && <small className="font-semibold text-bad" role="alert">{error}</small>}
+      {error && <small className="text-bad" role="alert">{error}</small>}
     </label>
   );
 }

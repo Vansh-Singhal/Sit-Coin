@@ -51,13 +51,13 @@ export default function You() {
 
   return (
     <div className="page">
-      <h1 className="flex min-h-[46px] items-center" tabIndex={-1}>You</h1>
-      <div className="mt-3 grid gap-4 min-[1080px]:grid-cols-[1fr_400px] min-[1080px]:items-start min-[1080px]:gap-6">
-        <Glass morph="main" inner="p-[22px] min-[1080px]:p-7">
-          <div className="mb-3 flex items-center gap-3">
-            <label className="relative cursor-pointer rounded-full focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ring">
-              <Avatar person={user} className="!h-[60px] !w-[60px] !text-lg" />
-              <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full bg-ring text-solid"><Camera size={15} aria-hidden="true" /></span>
+      <h1 className="flex min-h-11 items-center" tabIndex={-1}>You</h1>
+      <div className="mt-4 grid gap-4 min-[1080px]:grid-cols-[1fr_400px] min-[1080px]:items-start min-[1080px]:gap-6">
+        <Glass morph="main" inner="px-5 pb-5 pt-5 min-[1080px]:p-8">
+          <div className="mb-4 flex items-center gap-3">
+            <label className="relative cursor-pointer rounded-full focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+              <Avatar person={user} className="!h-16 !w-16 !text-lg" />
+              <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full bg-ring text-solid"><Camera size={16} aria-hidden="true" /></span>
               <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Change your photo" onChange={photo} />
             </label>
             <div className="min-w-0 flex-1"><h2 className="truncate">{user.fullname}</h2><small className="block truncate">{user.email}</small></div>
@@ -66,17 +66,17 @@ export default function You() {
           {name !== null && (
             <form className="mb-4 flex items-end gap-2" onSubmit={async (e) => { e.preventDefault(); if (await save(() => api.patch("/user/me", { fullname: name }))) setName(null); }}>
               <Field className="min-w-0 flex-1" label="Full name" autoFocus maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
-              <Button type="submit" variant="chip" className="!min-h-[50px]" disabled={busy || !name.trim()}>Save</Button>
+              <Button type="submit" variant="chip" className="!min-h-12" disabled={busy || !name.trim()}>Save</Button>
             </form>
           )}
           <KeyValue label="Mobile">{maskPhone(user.contact)}</KeyValue>
           <div className="set"><div><small>Account number</small><b>{spacedAccount(user.account_number)}</b></div><Button variant="round" aria-label="Copy the account number" onClick={copy}><Copy size={18} /></Button></div>
           <div className="set"><div><b>Hide my balance</b><small>Shows dots until you tap it</small></div><Switch label="Hide my balance" checked={hidden} onChange={(v) => dispatch(setHideBalance(v))} /></div>
-          <div className="set"><div><b>Dark look</b><small>Same glass, at night</small></div><Switch label="Dark look" checked={dark} onChange={(v) => dispatch(setDark(v))} /></div>
-          <div className="set"><div><b>Add money</b><small>Balance {rupees(user.balance)}</small></div><Button variant="chip" disabled={busy} onClick={() => save(() => api.post("/user/topup"))}><Plus size={16} /> ₹5,000</Button></div>
-          <Button variant="glass" wide className="mt-3" onClick={() => run(async () => { await dispatch(signOut()); navigate("/"); })}><LogOut size={18} /> Sign out</Button>
+          <div className="set"><div><b>Dark look</b><small>Follows your device until you change it</small></div><Switch label="Dark look" checked={dark} onChange={(v) => dispatch(setDark(v))} /></div>
+          <div className="set"><div><b>Add money</b><small>Balance {rupees(user.balance)}</small></div><Button variant="chip" disabled={busy} onClick={() => save(() => api.post("/user/topup"))}><Plus size={18} /> ₹5,000</Button></div>
+          <Button variant="glass" wide className="mt-4" onClick={() => run(async () => { await dispatch(signOut()); navigate("/"); })}><LogOut size={18} /> Sign out</Button>
         </Glass>
-        <Glass inner="p-[22px]"><h2 className="text-center">Get paid</h2><MyQR /></Glass>
+        <Glass inner="p-5"><h2 className="text-center">Get paid</h2><MyQR /></Glass>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { undoDays } from "./payment.js";
 import { cleanAmount, timeLeft, toPaise, withCommas } from "./format.js";
 import { monthSoFar } from "./insights.js";
 import { parseCommand } from "./parseCommand.js";
@@ -47,4 +48,13 @@ it("compares this month with the same point last month", () => {
   const sent = (month, date, amount, more) => ({ out: true, status: "completed", amount, createdAt: new Date(2026, month, date), ...more });
   const result = monthSoFar([sent(4, 2, 500), sent(3, 10, 800), sent(3, 28, 900), sent(4, 3, 100, { out: false }), sent(4, 4, 70, { status: "reversed" })], now);
   assert.deepEqual(result, { sent: 500, received: 100, before: 800 });
+});
+
+it("the undo ring shows as many parts as the text says days", () => {
+  const hour = 3_600_000;
+  for (const hours of [167.9, 145, 100, 49, 25]) {
+    const undoUntil = Date.now() + hours * hour;
+    assert.equal(`${undoDays({ undoUntil })} days`, timeLeft(undoUntil));
+  }
+  assert.equal(undoDays({ undoUntil: Date.now() + 2 * hour }), 1);
 });

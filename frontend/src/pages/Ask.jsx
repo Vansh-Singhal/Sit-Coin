@@ -26,9 +26,9 @@ function Asked() {
       await dispatch(refresh(true));
     });
   return (
-    <Glass inner="px-5 py-5">
+    <Glass inner="px-5 pb-2 pt-5">
       <h2>You asked for</h2>
-      {!requests.length && <Empty>Requests you send will show here.</Empty>}
+      {!requests.length && <Empty>Requests you send will show here</Empty>}
       <ul className="mt-2">
         {requests.slice(0, 12).map((r) => (
           <li key={r.id} className="set">
@@ -69,15 +69,15 @@ export default function Ask() {
   };
 
   const form = (
-    <Glass morph="main" inner="p-5 min-[1080px]:p-8">
+    <Glass morph="main" inner="p-5 min-[1080px]:p-6">
       <h2>Who owes you?</h2>
       <PersonPicker chosen={chosen} onPick={toggle} initial={params.get("find") ?? ""} />
-      <form className="mt-4 grid gap-3" onSubmit={submit}>
+      <form className="mt-5 grid gap-4" onSubmit={submit}>
         <Field label={split ? "Total bill in rupees" : "Amount in rupees"} inputMode="decimal" autoComplete="off" placeholder="0" value={withCommas(amount)} onChange={(e) => setAmount(cleanAmount(e.target.value))} />
         <Field label="Note (optional)" maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Dinner, cab, rent" />
         <div className="set !border-0"><div><b>Split it equally</b><small>Counts you as one of the group</small></div><Switch checked={split} onChange={setSplit} label="Split it equally" /></div>
         {chosen.length > 0 && each > 0 && (
-          <p className="rounded-2xl bg-track px-4 py-3 text-center" aria-live="polite">
+          <p className="note text-center" aria-live="polite">
             {rupees(each)} {chosen.length > 1 ? `each from ${chosen.map(firstName).join(", ")}` : `from ${firstName(chosen[0])}`}{split && `. Your share is ${rupees(paise - each * chosen.length)}`}
           </p>
         )}
@@ -89,7 +89,7 @@ export default function Ask() {
   return (
     <div className="page bare">
       {!wide && <PhoneHeader title="Ask for money" />}
-      {wide && <h1 className="mb-5" tabIndex={-1}>Ask for money</h1>}
+      {wide && <h1 className="mb-4" tabIndex={-1}>Ask for money</h1>}
       <div className={wide ? "cols" : "mt-4 grid gap-4"}>{form}<Asked /></div>
     </div>
   );

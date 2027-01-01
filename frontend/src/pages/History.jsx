@@ -42,21 +42,21 @@ export default function History() {
 
   const content = (selected) => (
     <>
-      <header className="flex min-h-[46px] items-center justify-between min-[1080px]:px-3">
+      <header className="flex min-h-11 items-center justify-between min-[1080px]:px-3">
         <h1 tabIndex={-1}>History</h1>
         <Button variant={wide ? "chip" : "round"} disabled={!list.length} aria-label="Download as a spreadsheet" onClick={() => download(list)}><Download size={18} />{wide && "Download"}</Button>
       </header>
       {!wide && <label className="box mt-3"><Search size={18} aria-hidden="true" /><span className="sr-only">Search payments</span><input value={q} onChange={(e) => set("q", e.target.value)} placeholder="Name, amount or note" /></label>}
-      <div className="strip mt-3 min-[1080px]:!mx-0 min-[1080px]:!px-1">
+      <div className="strip mt-3 min-[1080px]:!mx-0 min-[1080px]:!px-3">
         {Object.keys(filters).map((f) => <Button key={f} variant="chip" aria-pressed={f === filter} onClick={() => set("show", f === "All" ? "" : f)}>{f}</Button>)}
       </div>
-      <PaymentList payments={list} selected={selected} empty={transactions.length ? "No payments match. Try another name or filter." : "Your payments will show here."} />
+      <PaymentList payments={list} selected={selected} empty={transactions.length ? "No payments match. Try another name or filter." : "Your payments will show here"} />
     </>
   );
 
   return (
     <div className="page">
-      <WithSidePanel first={list[0]}>{(selected) => (wide ? <Glass className="plain" inner="px-4 pb-4 pt-5">{content(selected)}</Glass> : content(selected))}</WithSidePanel>
+      <WithSidePanel first={list[0]}>{(selected) => (wide ? <Glass inner="px-3 pb-3 pt-5">{content(selected)}</Glass> : content(selected))}</WithSidePanel>
     </div>
   );
 }

@@ -9,7 +9,7 @@ export default function MyQR() {
   const paise = useDeferredValue(toPaise(amount));
   return (
     <div className="grid justify-items-center">
-      <img key={paise} className="my-4 w-[210px] rounded-3xl bg-white p-3" width="210" height="210" src={`${API_BASE}/user/qr${paise ? `?amount=${paise}` : ""}`} alt={`QR code to pay ${firstName(user)}`} />
+      <img key={paise} className="my-4 w-52 rounded-lg bg-white p-3" width="208" height="208" src={`${API_BASE}/user/qr${paise ? `?amount=${paise}` : ""}`} alt={`QR code to pay ${firstName(user)}`} />
       <p className="text-mut">{spacedAccount(user.account_number)}</p>
       <label className="box mt-3">
         <span aria-hidden="true">₹</span><span className="sr-only">Amount to ask for</span>

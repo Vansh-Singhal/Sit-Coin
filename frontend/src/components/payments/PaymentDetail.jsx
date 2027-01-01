@@ -17,7 +17,7 @@ import { flipCoin } from "@/redux/uiSlice";
 import api from "@/utils/api";
 import { MODES, REASONS, reasonLabel } from "@/utils/constant";
 import { dayAndTime, firstName, rupees, timeLeft } from "@/utils/format";
-import { canUndo, isOpen, needsAnswer, undoPart } from "@/utils/payment";
+import { canUndo, isOpen, needsAnswer, undoDays } from "@/utils/payment";
 
 const Say = ({ title, children, tone }) => (
   <div className="my-4 text-center">
@@ -26,7 +26,7 @@ const Say = ({ title, children, tone }) => (
   </div>
 );
 
-const Actions = ({ children }) => <div className="mt-4 grid gap-2.5">{children}</div>;
+const Actions = ({ children }) => <div className="mt-4 grid gap-2">{children}</div>;
 
 // The payment is on its way and can still be stopped.
 function HeldPayment({ payment, name }) {
@@ -204,7 +204,7 @@ function Settled({ payment, name }) {
     const part = r.refunded < r.amount;
     return (
       <>
-        <Ring part={r.refunded / r.amount}><Check size={56} strokeWidth={2.4} className="text-good" /></Ring>
+        <Ring part={r.refunded / r.amount}><Check size={48} className="text-good" /></Ring>
         <Say title={payment.out ? `${rupees(r.refunded)} is back with you` : `${rupees(r.refunded)} went back to ${name}`}>{part ? `Only ${rupees(r.refunded)} of ${rupees(r.amount)} was still there.` : ""}</Say>
         <KeyValue label="Reason">{reasonLabel(r.reason)}</KeyValue>
         <KeyValue label="Decided">{payment.out ? decidedText[r.decidedBy] : { receiver: "You returned it", no_reply: "No reply in time", team: "Our team", score: "Automatically" }[r.decidedBy]}</KeyValue>
@@ -227,7 +227,7 @@ function Settled({ payment, name }) {
   if (payment.out) return <><Say title={r?.status === "withdrawn" ? "You kept this payment" : "The 7 days are over"}>This payment can&apos;t be taken back any more.</Say>{again(`Pay ${name} again`, true)}</>;
   return (
     <>
-      <Ring part={1}><ArrowDownLeft size={52} className="text-good" /></Ring>
+      <Ring part={1}><ArrowDownLeft size={48} className="text-good" /></Ring>
       <Say title={isOpen(r) ? "Our team is checking" : "Added to your balance"}>{isOpen(r) ? "They have your answer and will decide soon." : ""}</Say>
       {!isOpen(r) && again(`Send money to ${name}`, false)}
     </>
@@ -251,17 +251,17 @@ export default function PaymentDetail({ payment }) {
     const [count, unit] = timeLeft(payment.undoUntil).split(" ");
     body = (
       <>
-        <Ring part={undoPart(payment)}><b>{count} {unit}</b><small>left to undo</small></Ring>
+        <Ring days={undoDays(payment)}><b>{count} {unit}</b><small>left to undo</small></Ring>
         {payment.note && <KeyValue label="Note">{payment.note}</KeyValue>}
         {usual && <KeyValue label={`You usually send ${name}`}>{rupees(usual)}</KeyValue>}
-        <Actions><Button wide onClick={() => setUndoing(true)}><Undo2 size={19} /> Take it back</Button></Actions>
+        <Actions><Button wide onClick={() => setUndoing(true)}><Undo2 size={18} /> Take it back</Button></Actions>
       </>
     );
   } else body = <Settled payment={payment} name={name} />;
 
   const verb = payment.status === "failed" ? "Did not reach" : payment.out ? (payment.status === "held" ? "Sending to" : "Sent to") : "From";
   return (
-    <Glass morph={wide ? undefined : `payment-${payment.id}`} className="det" inner="px-[22px] pb-[22px] pt-6 max-[1079px]:pt-12">
+    <Glass morph={wide ? undefined : `payment-${payment.id}`} className="det" inner="px-5 pb-5 pt-5 max-[1079px]:pt-12 min-[1080px]:px-6 min-[1080px]:pb-6">
       {wide ? (
         <div className="mb-2 flex items-center gap-3">
           <Avatar person={payment.other} />

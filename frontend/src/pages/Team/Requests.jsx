@@ -28,7 +28,7 @@ function RequestDetail({ request: r, onDecided }) {
       await onDecided();
     });
   return (
-    <Glass morph={wide ? undefined : `request-${r.id}`} inner="p-6">
+    <Glass morph={wide ? undefined : `request-${r.id}`} inner="p-5 min-[1080px]:p-6">
       <div className="flex items-center gap-3"><Avatar person={r.sender} /><div className="min-w-0"><b className="block truncate">{r.sender.fullname}</b><small>paid {r.receiver.fullname} on {dayAndTime(r.payment.createdAt)}</small></div></div>
       <strong className="big my-2">{rupees(r.amount)}</strong>
       <h3 className="mt-3">{from} says: {reasonLabel(r.reason).toLowerCase()}</h3>
@@ -46,8 +46,8 @@ function RequestDetail({ request: r, onDecided }) {
         {r.teamNote && <KeyValue label="Team note">{r.teamNote}</KeyValue>}
       </div>
       {r.status === "review" && (
-        <div className="mt-3 grid gap-2.5">
-          {r.available < r.amount && <p className="rounded-2xl bg-track px-4 py-3">{to} has {rupees(r.available)} left of this {rupees(r.amount)}, so that is the most we can return.</p>}
+        <div className="mt-3 grid gap-2">
+          {r.available < r.amount && <p className="note">{to} has {rupees(r.available)} left of this {rupees(r.amount)}, so that is the most we can return.</p>}
           <Field as="textarea" rows={2} maxLength={200} label="Why? Both sides will see this" value={note} onChange={(e) => setNote(e.target.value)} />
           <Button wide disabled={busy || !note.trim() || !r.available} onClick={() => decide("refund")}>Refund {rupees(r.available)}</Button>
           <Button wide variant="glass" disabled={busy || !note.trim()} onClick={() => decide("refuse")}>Refuse</Button>
@@ -64,10 +64,10 @@ export default function Requests() {
   const [list, reload] = useTeamData("reversals", "reversals");
   if (!list) return <Loading />;
 
-  const groups = [["Waiting for you", list.filter((r) => r.status === "review"), "All caught up."], ["Waiting for the receiver", list.filter((r) => r.status === "asked")], ["Settled", list.filter((r) => !["review", "asked"].includes(r.status))]];
+  const groups = [["Waiting for you", list.filter((r) => r.status === "review"), "All caught up"], ["Waiting for the receiver", list.filter((r) => r.status === "asked")], ["Settled", list.filter((r) => !["review", "asked"].includes(r.status))]];
   const chosen = list.find((r) => r.id === id);
   if (!wide && id) {
-    return <div className="page bare"><PhoneHeader title="Request" back="/team" /><div className="mt-4">{chosen ? <RequestDetail request={chosen} onDecided={reload} /> : <Empty>We couldn&apos;t find this request.</Empty>}</div></div>;
+    return <div className="page bare"><PhoneHeader title="Request" back="/team" /><div className="mt-4">{chosen ? <RequestDetail request={chosen} onDecided={reload} /> : <Empty>We couldn&apos;t find this request</Empty>}</div></div>;
   }
   const shown = chosen ?? groups.flatMap((g) => g[1])[0];
 
@@ -77,22 +77,21 @@ export default function Requests() {
       <Row key={r.id} morph={wide ? undefined : `request-${r.id}`} aria-current={wide && r.id === shown?.id ? "true" : undefined} onClick={() => navigate(`/team/requests/${r.id}`, { replace: wide })}>
         <Avatar person={r.sender} />
         <span className="n"><b>{r.sender.fullname}</b><small>{reasonLabel(r.reason)}, to {r.receiver.fullname}</small></span>
-        <span className={cn("tag", tone)}>{text}</span>
-        <span className="min-w-[72px] text-right font-semibold">{rupees(r.amount)}</span>
+        <span className="end"><b>{rupees(r.amount)}</b><span className={cn("tag", tone)}>{text}</span></span>
       </Row>
     );
   };
   const content = (
     <>
-      <h1 className="flex min-h-[46px] items-center min-[1080px]:px-3" tabIndex={-1}>Refund requests</h1>
+      <h1 className="flex min-h-11 items-center min-[1080px]:px-3" tabIndex={-1}>Refund requests</h1>
       {groups.map(([title, items, empty]) => (items.length || empty) && (
-        <section key={title} className="mt-4">
-          <h2 className="mb-2 flex justify-between px-1 min-[1080px]:px-3">{title}<span className="tag">{items.length}</span></h2>
-          {items.length ? <div className="grid gap-2">{items.map(row)}</div> : <Empty>{empty}</Empty>}
+        <section key={title} className="mt-6">
+          <h2 className="mb-2 flex items-baseline justify-between min-[1080px]:px-3">{title}<span className="tag">{items.length}</span></h2>
+          {items.length ? <div className="rows">{items.map(row)}</div> : <Empty>{empty}</Empty>}
         </section>
       ))}
     </>
   );
   if (!wide) return <div className="page">{content}</div>;
-  return <div className="page"><div className="cols"><Glass className="plain" inner="px-4 pb-4 pt-5">{content}</Glass>{shown && <RequestDetail key={shown.id} request={shown} onDecided={reload} />}</div></div>;
+  return <div className="page"><div className="cols"><Glass inner="px-3 pb-3 pt-5">{content}</Glass>{shown && <RequestDetail key={shown.id} request={shown} onDecided={reload} />}</div></div>;
 }

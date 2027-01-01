@@ -15,7 +15,7 @@ export default function Payment() {
     <div className="page bare pay">
       {payment && <i className="coin-at" />}
       <PhoneHeader title="Payment" />
-      {payment ? <PaymentDetail payment={payment} /> : <Empty>We couldn&apos;t find this payment.</Empty>}
+      {payment ? <PaymentDetail payment={payment} /> : <Empty>We couldn&apos;t find this payment</Empty>}
       <Button wide variant="glass" className="mt-4" onClick={() => navigate("/home")}>Back to home</Button>
     </div>
   );
